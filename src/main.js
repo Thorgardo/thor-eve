@@ -18,7 +18,7 @@ const readJson = (n, d) => { try { return JSON.parse(fs.readFileSync(file(n), 'u
 let S, saveT; const save = () => { clearTimeout(saveT); saveT = setTimeout(() => fs.writeFileSync(file('settings.json'), JSON.stringify(S, null, 1)), 300); };
 let main, hud, tags, card, gate, pilot, rollw, gates, pilots, scout, tailer, replay = null, unlocked = { hud: false, tags: false, foes: false, scout: false, gate: false, pilot: false, roll: false }, zones = { hud: [], tags: [], scout: [], gate: [], pilot: [], roll: [] }, hold = { hud: false, tags: false, scout: false, gate: false, pilot: false, roll: false }, passing = {}, drag = null, visible = true, auto = null, pins = {}, keysFailed = [], loot = { sessions: [], error: '' }, lootSig = '', prices = {};
 
-const logs = () => path.join(app.getPath('documents'), 'EVE', 'logs');
+const os = require('./os'), OS = process.platform, logs = () => os.logs(OS, app.getPath('home'), app.getPath('documents'));
 const gameDir = () => S.gameDir || path.join(logs(), 'Gamelogs'); const lootDir = () => S.lootDir || path.join(logs(), 'Fleetlogs');
 const web = { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, nodeIntegration: false, backgroundThrottling: false, spellcheck: false };
 const ui = f => path.join(__dirname, '..', 'ui', f);
@@ -28,12 +28,12 @@ const onScreen = b => b && screen.getAllDisplays().some(d => b.x < d.bounds.x + 
 
 const spot = {}, MINW = { scout: 240, gate: 300, pilot: 260, roll: 300 };
 function overlay(opts, f) {
-  const w = guard(new BrowserWindow({ frame: false, transparent: true, hasShadow: false, skipTaskbar: true, show: false, focusable: false, alwaysOnTop: true, maximizable: false, minimizable: false, fullscreenable: false, backgroundColor: '#00000000', webPreferences: web, ...opts }));
-  w.setAlwaysOnTop(true, 'screen-saver'); w.setIgnoreMouseEvents(true); w.loadFile(ui(f)); return w;
+  const w = guard(new BrowserWindow({ frame: false, transparent: true, hasShadow: false, skipTaskbar: true, show: false, focusable: false, alwaysOnTop: true, maximizable: false, minimizable: false, fullscreenable: false, backgroundColor: '#00000000', webPreferences: web, ...os.overlay(OS), ...opts }));
+  os.onTop(OS, w); w.setIgnoreMouseEvents(true); w.loadFile(ui(f)); return w;
 }
 function display() { return screen.getAllDisplays()[S.display] || screen.getPrimaryDisplay(); }
 function makeWindows() {
-  main = guard(new BrowserWindow({ width: 1240, height: 820, minWidth: 940, minHeight: 620, ...(onScreen(S.bounds) ? S.bounds : {}), backgroundColor: '#0d1114', titleBarStyle: 'hidden', titleBarOverlay: { color: '#0d1114', symbolColor: '#87939a', height: 40 }, autoHideMenuBar: true, title: 'THOR', icon: ui('icon.png'), webPreferences: web }));
+  main = guard(new BrowserWindow({ width: 1240, height: 820, minWidth: 940, minHeight: 620, ...(onScreen(S.bounds) ? S.bounds : {}), backgroundColor: '#0d1114', titleBarStyle: 'hidden', ...(OS === 'darwin' ? { trafficLightPosition: { x: 14, y: 13 } } : {}), titleBarOverlay: { color: '#0d1114', symbolColor: '#87939a', height: 40 }, autoHideMenuBar: true, title: 'THOR', icon: ui('icon.png'), webPreferences: web }));
   main.loadFile(ui('index.html')); main.on('close', () => { S.bounds = main.getBounds(); fs.writeFileSync(file('settings.json'), JSON.stringify(S, null, 1)); }); main.on('closed', () => app.quit());
   const b = display().bounds;
   if (COMBAT) hud = overlay({ width: 380, height: 230, minWidth: 320, minHeight: 170, x: b.x + 40, y: b.y + Math.round(b.height * 0.55), ...(onScreen(S.hudBounds) ? S.hudBounds : {}), resizable: false }, 'hud.html');
@@ -100,7 +100,7 @@ function preview() {
 }
 let memToken = '', lastClip = null, cardOn = false;
 function mapToken() { if (memToken) return memToken; try { return memToken = safeStorage.decryptString(fs.readFileSync(file('map.token'))); } catch { return ''; } }
-function keepToken(t) { memToken = t; if (!safeStorage.isEncryptionAvailable()) return false; fs.writeFileSync(file('map.token'), safeStorage.encryptString(t)); return true; }
+function keepToken(t) { memToken = t; if (!os.canKeep(OS, safeStorage)) return false; fs.writeFileSync(file('map.token'), safeStorage.encryptString(t)); return true; }
 const cardNeeded = s => !!s.over || s.cut.length > 0 || s.sightings.length > 0 || s.fights.some(f => f.live && f.pinged);
 let pilotAsk = 0; const pilotState = () => ({ ...pilots.state(), ask: pilotAsk }), pushPilot = () => { if (!pilots.open && unlocked.pilot) setLock('pilot', false); push(pilot, 'pilot', pilotState()); if ((pilots.open && visible) !== pilot.isVisible()) apply(); };
 // Rollowanie: stan leży w ustawieniach, więc przeżywa zamknięcie THORa w połowie roboty
