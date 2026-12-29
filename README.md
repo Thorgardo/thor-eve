@@ -38,8 +38,8 @@ Download the package for your system from [Releases](https://github.com/Thorgard
 | System | Package | Start it |
 |---|---|---|
 | Windows 10 or 11 | `THOR-x.y.z-windows.zip` | `THOR.exe`. Not signed, so Windows may warn you: "More info", "Run anyway" |
-| Mac, Apple Silicon (coming soon) | `THOR-x.y.z-mac-arm64.zip` | Move `THOR.app` to Applications and open it. macOS blocks it the first time, because it is not notarized: System Settings, Privacy & Security, "Open Anyway" |
-| Mac, Intel (coming soon) | `THOR-x.y.z-mac-x64.zip` | Same as above |
+| Mac, Apple Silicon | `THOR-x.y.z-mac-arm64.zip` | Move `THOR.app` to Applications and open it. macOS blocks it the first time, because it is not notarized: System Settings, Privacy & Security, "Open Anyway" |
+| Mac, Intel | `THOR-x.y.z-mac-x64.zip` | Same as above. Tested through Rosetta, not yet on an Intel Mac |
 | Linux x64 | `THOR-x.y.z-linux-x64.tar.gz` | `./thor`. If it says that the sandbox is off, run the command it prints once |
 
 SHA-256 sums are in [CHANGELOG.md](CHANGELOG.md). Then:
@@ -49,6 +49,8 @@ SHA-256 sums are in [CHANGELOG.md](CHANGELOG.md). Then:
 3. Run EVE in windowed or fixed window mode so the overlays stay on top.
 
 `Ctrl+Shift+F9` locks and unlocks the overlays, `Ctrl+Shift+F10` hides them. [README.txt](README.txt) describes every feature.
+
+**Mac notes.** Allow access to Documents when macOS asks: EVE writes its logs there. Use Cmd instead of Ctrl for copy and paste.
 
 **Linux notes.** THOR finds the logs of EVE installed through Steam (Proton). For Lutris or another place, pick the folder in Settings. It runs through X11, on Wayland desktops through XWayland, because Wayland does not let an app place its own windows. Without a keyring (GNOME Keyring or KWallet) the map token is kept only until you close THOR.
 

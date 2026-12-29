@@ -1,3 +1,4 @@
+# Mac jest w codemagic.yaml, bo darmowe Maki GitHuba rzadko są wolne
 name: Build and test
 on:
   push:
@@ -15,8 +16,6 @@ jobs:
       matrix:
         include:
           - { os: windows-latest, pack: win, app: dist/box-win/THOR/THOR.exe }
-          - { os: macos-latest, pack: mac-arm64, app: dist/box-mac-arm64/THOR/THOR.app/Contents/MacOS/THOR }
-          - { os: macos-15-intel, pack: mac-x64, app: dist/box-mac-x64/THOR/THOR.app/Contents/MacOS/THOR }
           - { os: ubuntu-latest, pack: linux, app: dist/box-linux/THOR/thor-bin }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
@@ -27,10 +26,5 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run pack -- ${{ matrix.pack }}
-      - if: runner.os == 'macOS'
-        run: codesign --verify --deep --strict --verbose=2 dist/box-${{ matrix.pack }}/THOR/THOR.app
       - run: node test/app.js ${{ matrix.app }}
         env: { OH_OUT: shots }
-      - if: always() && startsWith(github.ref, 'refs/heads/test/')
-        shell: bash
-        run: for f in pve-scout set-top card roll-2; do echo "IMG $f"; base64 < shots/$f.png | tr -d '\r\n' | fold -w 4000; echo; echo "END $f"; done

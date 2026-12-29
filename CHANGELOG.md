@@ -4,9 +4,9 @@ Only versions with a package that was handed out are listed.
 
 ## 1.16.0
 
-- THOR now runs on Linux too. It finds the logs of EVE installed through Steam (Proton).
+- THOR now runs on Mac and Linux too. On Linux it finds the logs of EVE installed through Steam (Proton).
 - Fixed on Windows: the Scout card could show up although it was hidden or there was no scout.
-- Packages for Mac will follow once they are tested on a Mac.
+- The Intel Mac package was tested through Rosetta on an Apple Silicon Mac, not on an Intel Mac.
 
 SHA-256:
 
