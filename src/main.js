@@ -12,11 +12,11 @@ app.commandLine.appendSwitch('disable-component-update'); app.commandLine.append
 app.commandLine.appendSwitch('disable-background-networking');
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 
-const DEF = { window: 10, gap: 60, gameDir: '', lootDir: '', hud: true, tags: true, opacity: 0.8, scale: 1, floats: true, tagsIncoming: true, sound: true, volume: 0.5, alerts: { tackle: true, jam: true, neut: true, ammo: true, cap: true, spike: true, kill: true, dscan: true, fight: true, cut: true, watch: true, camp: true }, gateBounds: null, pilotBounds: null, rollBounds: null, rollOpen: false, rollMass: {}, farm: { on: true, cls: [1, 2, 3] }, roll: { code: '', fresh: true, log: [] }, gateAuto: true, gateMode: 'short', dest: 0, avoid: [], gateRecent: [], scout: true, scoutBounds: null, mapUrl: '', home: '', watch: [], follow: 'auto', dscan: true, killFeed: true, spike: 500, anchor: null, foes: null, hudBounds: null, display: 0, selected: 'auto', bounds: null };
+const DEF = { window: 10, gap: 60, gameDir: '', lootDir: '', hud: true, tags: true, opacity: 0.8, scale: 1, floats: true, tagsIncoming: true, sound: true, volume: 0.5, alerts: { tackle: true, jam: true, neut: true, ammo: true, cap: true, spike: true, kill: true, dscan: true, fight: true, cut: true, watch: true, camp: true }, gateBounds: null, pilotBounds: null, rollBounds: null, rollOpen: false, chainBounds: null, chainOpen: false, rollMass: {}, farm: { on: true, cls: [1, 2, 3] }, roll: { code: '', fresh: true, log: [] }, gateAuto: true, gateMode: 'short', dest: 0, avoid: [], gateRecent: [], scout: true, scoutBounds: null, mapUrl: '', home: '', watch: [], follow: 'auto', dscan: true, killFeed: true, spike: 500, anchor: null, foes: null, hudBounds: null, display: 0, selected: 'auto', bounds: null };
 const file = n => path.join(app.getPath('userData'), n);
 const readJson = (n, d) => { try { return JSON.parse(fs.readFileSync(file(n), 'utf8')); } catch { return d; } };
 let S, saveT; const save = () => { clearTimeout(saveT); saveT = setTimeout(() => fs.writeFileSync(file('settings.json'), JSON.stringify(S, null, 1)), 300); };
-let main, hud, tags, card, gate, pilot, rollw, gates, pilots, scout, tailer, replay = null, unlocked = { hud: false, tags: false, foes: false, scout: false, gate: false, pilot: false, roll: false }, zones = { hud: [], tags: [], scout: [], gate: [], pilot: [], roll: [] }, hold = { hud: false, tags: false, scout: false, gate: false, pilot: false, roll: false }, passing = {}, drag = null, visible = true, auto = null, pins = {}, keysFailed = [], loot = { sessions: [], error: '' }, lootSig = '', prices = {};
+let main, hud, tags, card, gate, pilot, rollw, chainw, gates, pilots, scout, tailer, replay = null, unlocked = { hud: false, tags: false, foes: false, scout: false, gate: false, pilot: false, roll: false, chain: false }, zones = { hud: [], tags: [], scout: [], gate: [], pilot: [], roll: [], chain: [] }, hold = { hud: false, tags: false, scout: false, gate: false, pilot: false, roll: false, chain: false }, passing = {}, drag = null, visible = true, auto = null, pins = {}, keysFailed = [], loot = { sessions: [], error: '' }, lootSig = '', prices = {};
 
 const os = require('./os'), OS = process.platform, logs = () => os.logs(OS, app.getPath('home'), app.getPath('documents'));
 const gameDir = () => S.gameDir || path.join(logs(), 'Gamelogs'); const lootDir = () => S.lootDir || path.join(logs(), 'Fleetlogs');
@@ -26,7 +26,7 @@ const guard = w => { w.webContents.setWindowOpenHandler(() => ({ action: 'deny' 
 const push = (w, ch, d) => { if (w && !w.isDestroyed()) w.webContents.send('push:' + ch, d); };
 const onScreen = b => b && screen.getAllDisplays().some(d => b.x < d.bounds.x + d.bounds.width - 60 && b.x + b.width > d.bounds.x + 60 && b.y >= d.bounds.y - 10 && b.y < d.bounds.y + d.bounds.height - 40);
 
-const spot = {}, MINW = { scout: 240, gate: 300, pilot: 260, roll: 300 };
+const spot = {}, MINW = { scout: 240, gate: 300, pilot: 260, roll: 300, chain: 200 };
 function overlay(opts, f) {
   const w = guard(new BrowserWindow({ frame: false, transparent: true, hasShadow: false, skipTaskbar: true, show: false, focusable: false, alwaysOnTop: true, maximizable: false, minimizable: false, fullscreenable: false, backgroundColor: '#00000000', webPreferences: web, ...os.overlay(OS), ...opts }));
   os.onTop(OS, w); w.setIgnoreMouseEvents(true); w.loadFile(ui(f)); return w;
@@ -43,24 +43,25 @@ function makeWindows() {
   // To okno ma pole tekstowe, więc od początku może dostać klawiaturę (przełączanie focusable w locie psuło je na Windows). Mysz i kłódka działają jak w karcie scouta
   pilot = overlay({ width: 300, height: 90, minWidth: 260, minHeight: 30, x: b.x + 360, y: b.y + Math.round(b.height * 0.55) - 10, ...(onScreen(S.pilotBounds) ? S.pilotBounds : {}), resizable: false, focusable: true }, 'pilot.html');
   rollw = overlay({ width: 340, height: 120, minWidth: 300, minHeight: 30, x: b.x + 760, y: b.y + Math.round(b.height * 0.55) - 190, ...(onScreen(S.rollBounds) ? S.rollBounds : {}), resizable: false, focusable: true }, 'roll.html');
+  chainw = overlay({ width: 290, height: 120, minWidth: 200, minHeight: 30, x: b.x + 40, y: b.y + Math.round(b.height * 0.2), ...(onScreen(S.chainBounds) ? S.chainBounds : {}), resizable: false }, 'chain.html');
   // Zapamiętane położenie może pochodzić sprzed zmiany ekranu, więc każde okno od razu trafia na siatkę pikseli
-  for (const [k, w] of Object.entries({ hud, scout: card, gate, pilot, roll: rollw })) if (w) spot[k] = new Place(w, w.getBounds(), r => screen.getDisplayMatching(r)); screen.on('display-metrics-changed', () => { for (const p of Object.values(spot)) p.redo(); });
-  for (const w of [card, gate, pilot, rollw, hud, tags]) if (w) w.once('ready-to-show', apply);
+  for (const [k, w] of Object.entries({ hud, scout: card, gate, pilot, roll: rollw, chain: chainw })) if (w) spot[k] = new Place(w, w.getBounds(), r => screen.getDisplayMatching(r)); screen.on('display-metrics-changed', () => { for (const p of Object.values(spot)) p.redo(); });
+  for (const w of [card, gate, pilot, rollw, chainw, hud, tags]) if (w) w.once('ready-to-show', apply);
 }
 function apply() {
-  if (!card || [card, gate, pilot, rollw, hud, tags].some(w => w && w.isDestroyed())) return;
+  if (!card || [card, gate, pilot, rollw, chainw, hud, tags].some(w => w && w.isDestroyed())) return;
   const show = (w, on) => on ? w.showInactive() : w.hide();
   if (tags) { const db = display().bounds, tb = tags.getBounds(); if (db.x !== tb.x || db.y !== tb.y || db.width !== tb.width || db.height !== tb.height) tags.setBounds(db); }
-  for (const w of [hud, tags, card, gate, pilot, rollw]) if (w) w.setAlwaysOnTop(true, 'screen-saver');
-  if (COMBAT) { show(tags, (S.tags || S.tagsIncoming) && visible); show(hud, S.hud && visible); } show(card, S.scout && visible && (unlocked.scout || cardOn || !!scout.over())); if (COMBAT && hud.isVisible()) hud.moveTop(); if (card.isVisible()) card.moveTop(); if (gate.isVisible() !== (visible && gates.open)) { delete passing.gate; show(gate, visible && gates.open); } if (pilot.isVisible() !== (visible && pilots.open)) { delete passing.pilot; show(pilot, visible && pilots.open); } if (rollw.isVisible() !== (visible && S.rollOpen)) { delete passing.roll; show(rollw, visible && S.rollOpen); }
-  const st = { settings: S, unlocked, visible, pins, keysFailed }; for (const w of [main, hud, tags, card, gate, pilot, rollw]) push(w, 'state', { ...st, gateOpen: gates.open, rollOpen: S.rollOpen });
+  for (const w of [hud, tags, card, gate, pilot, rollw, chainw]) if (w) w.setAlwaysOnTop(true, 'screen-saver');
+  if (COMBAT) { show(tags, (S.tags || S.tagsIncoming) && visible); show(hud, S.hud && visible); } show(card, S.scout && visible && (unlocked.scout || cardOn || !!scout.over())); if (COMBAT && hud.isVisible()) hud.moveTop(); if (card.isVisible()) card.moveTop(); if (gate.isVisible() !== (visible && gates.open)) { delete passing.gate; show(gate, visible && gates.open); } if (pilot.isVisible() !== (visible && pilots.open)) { delete passing.pilot; show(pilot, visible && pilots.open); } if (rollw.isVisible() !== (visible && S.rollOpen)) { delete passing.roll; show(rollw, visible && S.rollOpen); } if (chainw.isVisible() !== (visible && S.chainOpen)) { delete passing.chain; show(chainw, visible && S.chainOpen); }
+  const st = { settings: S, unlocked, visible, pins, keysFailed }; for (const w of [main, hud, tags, card, gate, pilot, rollw, chainw]) push(w, 'state', { ...st, gateOpen: gates.open, rollOpen: S.rollOpen, chainOpen: S.chainOpen });
 }
 function setLock(k, open) { unlocked[k] = open; if (!open) { hold[k in hold ? k : 'tags'] = false; if (drag && drag.k === k) drag = null; } apply(); }
 // Nakładki przepuszczają kliknięcia do gry. Mysz łapią tylko nad kłódką, a po odblokowaniu także nad elementami do przesuwania.
 function mouse() {
   const p = screen.getCursorScreenPoint();
   if (drag && (p.x !== drag.at.x || p.y !== drag.at.y)) { const d = drag, dx = p.x - d.p.x, dy = p.y - d.p.y; d.at = p; spot[d.k].set(!d.size ? { x: d.b.x + dx, y: d.b.y + dy } : d.k === 'hud' ? { width: Math.max(320, d.b.width + dx), height: Math.max(170, d.b.height + dy) } : { width: Math.max(MINW[d.k], d.b.width + dx) }); }
-  for (const [k, w] of [['hud', hud], ['tags', tags], ['scout', card], ['gate', gate], ['pilot', pilot], ['roll', rollw]]) {
+  for (const [k, w] of [['hud', hud], ['tags', tags], ['scout', card], ['gate', gate], ['pilot', pilot], ['roll', rollw], ['chain', chainw]]) {
     if (!w) continue; if (w.isDestroyed()) return; const b = w.getBounds(), x = p.x - b.x, y = p.y - b.y;
     const on = hold[k] || (!!drag && drag.k === k) || zones[k].some(z => x >= z[0] && y >= z[1] && x <= z[0] + z[2] && y <= z[1] + z[3]);
     if (passing[k] !== !on) { passing[k] = !on; w.setIgnoreMouseEvents(!on); }
@@ -107,7 +108,8 @@ let pilotAsk = 0; const pilotState = () => ({ ...pilots.state(), ask: pilotAsk }
 const rollState = () => { const v = roll.view(S.roll, S.rollMass), nm = v.hole && scout.hole(v.hole.code); return { ...v, hole: v.hole && { ...v.hole, cls: nm ? nm.to : '' }, open: S.rollOpen, odd: !!(v.left && v.left.odd), can: S.roll.log.length > 0, near: scout.statics() }; }, pushRoll = () => { if (!S.rollOpen && unlocked.roll) setLock('roll', false); push(rollw, 'roll', rollState()); if ((S.rollOpen && visible) !== rollw.isVisible()) apply(); };
 const pushGate = () => { const s = gates.state(); push(gate, 'gate', s); if (!s.open && unlocked.gate) setLock('gate', false); if ((s.open && visible) !== gate.isVisible()) apply(); };
 const scoutState = () => ({ ...scout.state(), mapUrl: S.mapUrl, hasToken: !!mapToken() });
-function pushScout() { if (!scout) return; const s = scoutState(); push(main, 'scout', s); push(card, 'scout', s); if (pilots && pilots.open) pushPilot(); if (S.rollOpen) pushRoll(); if (cardNeeded(s) !== cardOn) { cardOn = cardNeeded(s); apply(); } }
+const chainState = (s = scout.state()) => ({ chain: s.chain, loops: s.loops, home: s.home, map: { set: s.map.set, ok: s.map.ok, error: s.map.error }, fights: s.fights.filter(f => f.live).map(f => f.sys) });
+function pushScout() { if (!scout) return; const s = scoutState(); push(main, 'scout', s); push(card, 'scout', s); if (S.chainOpen) push(chainw, 'chain', chainState(s)); if (pilots && pilots.open) pushPilot(); if (S.rollOpen) pushRoll(); if (cardNeeded(s) !== cardOn) { cardOn = cardNeeded(s); apply(); } }
 // Schowek: czytamy tylko tekst, który gracz sam skopiował, i używamy go tylko wtedy, gdy wygląda jak d-scan
 async function clip() { if (!S.dscan) { lastClip = null; return; } const t = String(await clipboard.readText()); // w Electronie 45 to Promise
   if (lastClip === null || t === lastClip) { lastClip = t; return; } lastClip = t; scout.clip(t).catch(e => console.error(e)); }
@@ -122,7 +124,7 @@ const H = {
   mapConnect({ url, token }) { const m = parseMapUrl(url), t = String(token || '').trim() || (S.mapUrl === url.trim() && mapToken()); if (!t) throw new Error('Paste the map API token too'); S.mapUrl = url.trim(); save(); const kept = keepToken(t); scout.connect({ ...m, token: t }); return kept; },
   mapForget() { memToken = ''; try { fs.unlinkSync(file('map.token')); } catch { /* nie było */ } scout.connect(null); },
   // Karta ma dokładnie tyle wysokości, ile zajmuje treść, żeby nie zasłaniać gry
-  cardSize(h, k) { const w = spot[k || 'scout']; if (w) w.set({ height: Math.max(40, Math.min(400, Math.ceil(+h) || 40)) }); },
+  cardSize(h, k) { const w = spot[k || 'scout']; if (w) w.set({ height: Math.max(40, Math.min(k === 'chain' ? 700 : 400, Math.ceil(+h) || 40)) }); },
   async pasteScan() { const l = await scout.paste(await clipboard.readText()); await clipboard.writeText(l); return l; },
   // Nakładka z bramami: cel, tryb, omijane systemy (drugie kliknięcie zdejmuje)
   gate(p) {
@@ -143,6 +145,11 @@ const H = {
     if (p.jump && kind(p.jump) && v.hole && !v.closed) { const s = kind(p.jump), k = p.mode === 'hot' ? 'hot' : 'cold', far = p.dir !== 'back'; if (s.fits[k] && (far || s.out)) log.push({ k: 'jump', id: s.id, mode: k, mass: s[k], far }); }
     if ('stage' in p && [0, 1, 2].includes(p.stage)) log.push({ k: 'stage', v: p.stage }); if (p.closed && !v.closed) log.push({ k: 'closed' }); if ('fresh' in p) R.fresh = !!p.fresh; if (p.undo) log.pop(); if (p.reset) S.roll = { code: R.code, fresh: true, log: [] }; if (S.roll.log.length > 400) S.roll.log = S.roll.log.slice(-400);
     save(); apply(); pushRoll(); return rollState();
+  },
+  // Schemat chaina nad grą; „show” otwiera pełną kartę systemu w głównym oknie
+  chainMap(p) {
+    if (p && 'open' in p) { S.chainOpen = !!p.open; if (p.open) visible = true; else if (unlocked.chain) setLock('chain', false); save(); apply(); pushScout(); }
+    if (p && p.show) { if (main.isMinimized()) main.restore(); main.show(); main.focus(); push(main, 'sys', p.show | 0); } return chainState();
   },
   winBlur(k) { const w = k === 'pilot' ? pilot : k === 'scout' ? card : k === 'roll' ? rollw : gate; if (w.isFocused()) w.blur(); }, // po wyborze celu klawiatura wraca do gry
   // Kliknięty ping otwiera szczegóły walki w głównym oknie
@@ -191,7 +198,7 @@ app.whenReady().then(() => {
   if (!COMBAT) for (const k of ['F11', 'F12']) delete keys['Control+Shift+' + k];
   for (const [k, fn] of Object.entries(keys)) if (!globalShortcut.register(k, fn)) keysFailed.push(k);
   setInterval(tick, 250); setInterval(mouse, 25); if (COMBAT) { setInterval(readLoot, 2000); readLoot(); } screen.on('display-metrics-changed', apply); screen.on('display-removed', apply);
-  if (process.env.OH_TEST) require(process.env.OH_TEST)({ main, hud, tags, card, gate, pilot, rollw, gates, pilots, scout, H, setLock, mouse, pinCursor, S });
+  if (process.env.OH_TEST) require(process.env.OH_TEST)({ main, hud, tags, card, gate, pilot, rollw, chainw, gates, pilots, scout, H, setLock, mouse, pinCursor, S });
 });
 // Przypina znacznik ostatnio trafionego celu w miejscu kursora. Tylko czyta pozycję myszy.
 function pinCursor() {

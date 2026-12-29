@@ -7,6 +7,8 @@ const HOUR = 3600e3, YEAR = 365 * 24 * HOUR, UA = { 'User-Agent': 'THOR EVE comp
 const CLASS = { '-1': 'Pochven', 7: 'High-sec', 8: 'Low-sec', 9: 'Null-sec', 12: 'Thera', 13: 'C13', 25: 'Pochven' }; const className = c => CLASS[c] || (c >= 14 && c <= 18 ? 'Drifter' : c ? 'C' + c : '');
 const LETTER = { A: 1, B: 2, C: 3, D: 4, E: 5, F: 6, G: 12, H: 13, K: 14 };
 
+// Rozmiar połączenia: z typu dziury, gdy go znamy, a inaczej ten ustawiony na mapie
+const holeSize = (jump, size) => jump ? jump <= 5e6 ? 'S' : jump <= 62e6 ? 'M' : jump <= 410e6 ? 'L' : 'XL' : ['S', 'M', 'L', 'XL', 'XL'][size] || '';
 class Scout {
   // o: { fetch, dir, settings(), chatDir(), localChars(), notify(), alert(kind, text) }
   constructor(o) {
@@ -288,7 +290,7 @@ class Scout {
   flushNames() { if (!this.wantNames.size || this.naming) return; this.naming = true; const l = [...this.wantNames]; this.wantNames.clear(); this.nameAll(l).then(() => { this.naming = false; this.changed(); }, () => { this.naming = false; }); }
 
   holes(list) { return list.map(code => ({ code, to: '', ...this.hole(code) })); }
-  via(c) { return c && { hole: c.hole && c.hole !== 'K162' ? c.hole : '', mass: c.mass, eol: !!LIFE[c.time], life: LIFE[c.time] || '', frigate: c.size === 0, gate: c.type === 1 }; }
+  via(c) { return c && { hole: c.hole && c.hole !== 'K162' ? c.hole : '', mass: c.mass, eol: !!LIFE[c.time], life: LIFE[c.time] || '', frigate: c.size === 0, gate: c.type === 1, time: c.time === 1 ? 2 : c.time === 2 ? 1 : 0, size: c.type === 1 ? '' : holeSize((this.hole(c.hole) || {}).jump, c.size) }; }
   base(id) { const s = this.info[id] || {}, m = this.map && this.map.systems.find(x => x.id === id); return { id, name: this.sysName(id), custom: m ? m.custom : '', tag: m ? m.tag : '', cls: className(s.cls), effect: s.effect || '', statics: this.holes(s.statics || []), shattered: !!s.shattered, full: !!s.full, here: [...this.chars.values()].filter(c => c.sys === id && c.online !== false).map(c => ({ name: c.name, mine: !!c.mine })) }; }
   // Statiki dziury, w której jest scout, i domku: najczęściej właśnie je się roluje
   statics() { const f = this.followed(), h = this.homeId(), out = []; for (const id of new Set([f && f.sys, h])) if (id && this.info[id]) for (const s of this.holes(this.info[id].statics || [])) if (s.jump && !out.some(x => x.code === s.code)) out.push({ code: s.code, to: s.to, in: this.sysName(id) }); return out.slice(0, 5); }
@@ -321,15 +323,17 @@ class Scout {
       scan: sc ? { at: sc.at, ...sc.result, link: sc.link || '', sharing: !!sc.job, shareError: sc.shareError || '' } : null, route: way.map(n => ({ id: n.id, name: this.sysName(n.id), cls: className((this.info[n.id] || {}).cls), via: this.via(n.via) })), inChain: way.length > 0 };
   }
   rows() {
-    const tree = this.tree(); return tree.map(n => { const b = this.base(n.id), { p, v, f } = this.judge(n.id), skip = (this.info[n.id] || {}).cls === 7, r = p.residents[0]; return { ...b, depth: n.depth, via: this.via(n.via), skip, level: skip ? 'skip' : v.level, pvp: skip ? null : f, pve: skip ? null : this.pve(n.id, tree), why: v.why, score: skip ? -9 : v.score, resident: r ? { name: (r.alliance && this.name(r.alliance)) || this.name(r.corp) || '...', level: r.level, more: p.residents.length - 1, own: this.ownCorps.has(r.corp), left: r.left } : null, day: p.day.n, week: p.week.n, last: p.last, zone: p.rhythm.zone, active: p.rhythm.now, busy: this.loading.has('k' + n.id), error: this.errors.get(n.id) || '' }; });
+    const tree = this.tree(); return tree.map(n => { const b = this.base(n.id), { p, v, f } = this.judge(n.id), skip = (this.info[n.id] || {}).cls === 7, r = p.residents[0]; return { ...b, depth: n.depth, from: n.from, via: this.via(n.via), skip, level: skip ? 'skip' : v.level, pvp: skip ? null : f, pve: skip ? null : this.pve(n.id, tree), why: v.why, score: skip ? -9 : v.score, resident: r ? { name: (r.alliance && this.name(r.alliance)) || this.name(r.corp) || '...', level: r.level, more: p.residents.length - 1, own: this.ownCorps.has(r.corp), left: r.left } : null, day: p.day.n, week: p.week.n, last: p.last, zone: p.rhythm.zone, active: p.rhythm.now, busy: this.loading.has('k' + n.id), error: this.errors.get(n.id) || '' }; });
   }
+  // Połączenia, których drzewo nie pokazuje, bo zamykają pętlę
+  loops() { const t = new Map(this.tree().map(n => [n.id, n.from])), seen = new Set(); return !this.map ? [] : this.map.connections.filter(c => { const k = [c.a, c.b].sort().join(); if (c.a === c.b || !t.has(c.a) || !t.has(c.b) || t.get(c.a) === c.b || t.get(c.b) === c.a || seen.has(k)) return false; seen.add(k); return true; }).map(c => ({ a: c.a, b: c.b, via: this.via(c) })); }
   state() { this.memo = new Map(); try { return this.states(); } finally { this.memo = null; } } // jedna analiza systemu na odświeżenie
   states() {
     const id = this.current(), f = this.followed(), s = this.settings(), o = this.over();
-    const out = { card: id ? this.card(id) : null, peek: this.peek ? this.card(this.peek) : null, over: o ? { ...this.card(o.id), whyShown: o.why } : null, chain: this.rows(), hunt: this.hunt(), fights: this.fightList(), homeGuess: this.guessHome(), cut: this.wayWarn(), sightings: this.sightings, watch: s.watch || [], hole: this.holeAsked ? this.hole(this.holeAsked) : null, home: s.home, homeOnMap: !!(this.map && this.map.systems.some(x => x.id === this.homeId())), lookup: !!this.lookup, follow: s.follow, who: f ? { id: f.id, name: f.name, src: f.src, at: f.at } : null,
+    const out = { card: id ? this.card(id) : null, peek: this.peek ? this.card(this.peek) : null, over: o ? { ...this.card(o.id), whyShown: o.why } : null, chain: this.rows(), loops: this.loops(), hunt: this.hunt(), fights: this.fightList(), homeGuess: this.guessHome(), cut: this.wayWarn(), sightings: this.sightings, watch: s.watch || [], hole: this.holeAsked ? this.hole(this.holeAsked) : null, home: s.home, homeOnMap: !!(this.map && this.map.systems.some(x => x.id === this.homeId())), lookup: !!this.lookup, follow: s.follow, who: f ? { id: f.id, name: f.name, src: f.src, at: f.at } : null,
       chars: [...this.chars.values()].filter(c => c.mine || c.sys).map(c => ({ id: c.id, name: c.name, mine: !!c.mine, sys: c.sys ? this.sysName(c.sys) : '', online: c.online })).sort((a, b) => b.mine - a.mine || a.name.localeCompare(b.name)),
       map: { set: !!this.client, ok: !!this.map && !this.mapError, at: this.mapAt, error: this.mapError, noPos: !!this.noPos }, feed: { ...this.feed, off: !s.killFeed } };
     this.flushNames(); return out;
   }
 }
-module.exports = { Scout };
+module.exports = { Scout, holeSize };

@@ -2,6 +2,20 @@
 
 Only versions with a package that was handed out are listed.
 
+## 1.17.0
+
+- The Chain tab has a small map of the chain: systems by class, how they connect, pilots and fights. Click a system to open its card.
+- The same map is an overlay for the game: Chain map in the Windows bar. Click a system for a short summary. Unlock the padlock to move it or make it bigger.
+- Lines use the Wanderer colors: yellow for half mass, red for critical, a purple outline for end of life (under 4 h), a pink one for under 1 h. A letter shows the size: S, M, L or XL.
+- Connections that close a loop are drawn too.
+
+SHA-256:
+
+```
+4d9163ea245da53323a40de27fcda57b792fb8da432965cd6404612bfc42afcb  THOR-1.17.0-windows.zip
+dd844fbdaf5fcf3d5b92b5429813fea1f49cc8187ea0ed18ad7d304b43edf9f7  THOR-1.17.0-linux-x64.tar.gz
+```
+
 ## 1.16.0
 
 - THOR now runs on Mac and Linux too. On Linux it finds the logs of EVE installed through Steam (Proton).

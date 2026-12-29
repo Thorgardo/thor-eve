@@ -12,9 +12,10 @@ A wormhole scouting overlay for EVE Online. THOR reads your [Wanderer](https://d
 |---|---|
 | **Scout card** | Small in-game overlay: class, statics, residents, risk, PvP potential, fights as they happen |
 | **Scout tab** | The full picture of one hole, with PvP and PvE potential |
-| **Chain** | Every system of your chain, read every 10 s from your home, with a ping when a fight starts |
+| **Chain** | Every system of your chain, drawn as a small map and read every 10 s from your home, with a ping when a fight starts |
 | **Hunt** (trial) | Ranks the chain by how good each hole looks for a fight |
 | **Gate check** | Route from the k-space exit to your destination, shortest or safest, with gate camps |
+| **Chain map** | A small map of the chain over the game: mass, end of life and size of every connection, pilots and fights |
 | **Rolling** (trial) | Counts mass while you roll a hole with heavy and light rollers, and warns before anybody gets stranded |
 | **Pilot check** | Paste a name copied in game for a short threat summary |
 | **d-scan and sigs** | One click turns a copied d-scan into a dscan.info link; copied signatures are compared with the last list and the map |
@@ -22,6 +23,7 @@ A wormhole scouting overlay for EVE Online. THOR reads your [Wanderer](https://d
 <p>
 <img src="docs/img/card.png" alt="Scout card overlay" width="300">
 <img src="docs/img/rolling.png" alt="Rolling overlay" width="340">
+<img src="docs/img/chain-map.png" alt="Chain map overlay" width="290">
 </p>
 <p><img src="docs/img/gate.png" alt="Gate check overlay" width="380"></p>
 
