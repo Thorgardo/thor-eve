@@ -1,0 +1,40 @@
+# Test na Macu w Codemagic. Tylko ręczny start (brak sekcji triggering), bez sekretów i bez publikowania.
+workflows:
+  mac-test:
+    name: THOR Mac test
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    environment:
+      node: 22
+    scripts:
+      - name: Install dependencies
+        script: npm ci
+      - name: Unit tests
+        script: npm test
+      - name: Build packages
+        script: npm run pack -- mac-arm64 mac-x64
+      - name: Check signatures
+        script: |
+          set -e
+          for k in arm64 x64; do codesign --verify --deep --strict --verbose=2 dist/box-mac-$k/THOR/THOR.app; done
+          shasum -a 256 dist/*.zip | tee dist/SHA256.txt
+      - name: Test the app (Apple Silicon, then Intel through Rosetta)
+        script: |
+          sw_vers; uname -m; bad=0
+          mkdir -p shots
+          OH_OUT=shots/arm64 node test/app.js dist/box-mac-arm64/THOR/THOR.app/Contents/MacOS/THOR || bad=1
+          arch -x86_64 /usr/bin/true 2>/dev/null || sudo softwareupdate --install-rosetta --agree-to-license || true
+          if arch -x86_64 /usr/bin/true 2>/dev/null; then
+            OH_OUT=shots/x64 node test/app.js dist/box-mac-x64/THOR/THOR.app/Contents/MacOS/THOR || bad=1
+          else echo "NOT TESTED: no Rosetta on this machine, the Intel package was not started"; fi
+          [ $bad = 0 ] || for f in shots/*/log.txt; do echo "== $f"; tail -n 25 "$f"; done
+          exit $bad
+    artifacts:
+      - dist/*.zip
+      - dist/SHA256.txt
+      - shots/**/scout.png
+      - shots/**/set-top.png
+      - shots/**/card.png
+      - shots/**/roll-2.png
+      - shots/**/pve-scout.png
+      - shots/**/gate-safe.png
