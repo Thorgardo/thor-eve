@@ -72,6 +72,7 @@ table{width:100%;border-collapse:collapse;margin-bottom:20px}th{font-weight:400;
 /* macOS: przyciski okna po lewej */
 .mac header{padding:0 16px 0 84px}
 .arr{width:0;height:0;align-self:center;justify-self:center;border:5px solid transparent;border-right:8px solid;border-left:0}
-.cmap{background:#0b0f12;font-size:10.5px;color:var(--dim)}.cmap[hidden]{display:none}.mw{overflow:auto;padding:4px 0 2px 4px}.mw svg{display:block;max-width:100%;height:auto}#cg2{flex:none;border-bottom:1px solid var(--line)}#cg2 .mw{max-height:min(300px,38vh)}#cu{display:flex;gap:12px;align-items:flex-start;margin:0 0 12px}#cu #cf{flex:1;min-width:0;margin:0}#cg{flex:none;max-width:42%;border:1px solid var(--line)}#cg .mw{max-height:240px}
+.cmap{background:#0b0f12;font-size:10.5px;color:var(--dim)}.cmap[hidden]{display:none}.mw{overflow:auto;padding:4px 0 2px 4px}.mw svg{display:block;max-width:100%;height:auto}#cg2{flex:none;border-bottom:1px solid var(--line)}#cg2 .mw{max-height:min(300px,38vh)}#cu{display:flex;gap:12px;align-items:flex-start;margin:0 0 12px}#cu #cf{flex:1;min-width:0;margin:0}#cg{flex:none;max-width:44%;border:1px solid var(--line)}#cg .mw{max-height:260px}
 #cl .hv{background:var(--raise)}#cr .hv td{background:var(--raise)}
 @media(max-width:1130px){#ov>span:first-child{display:none}}
+#cr td:first-child small,#cl b small{display:inline-block;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}

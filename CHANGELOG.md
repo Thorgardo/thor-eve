@@ -2,6 +2,18 @@
 
 Only versions with a package that was handed out are listed.
 
+## 1.17.2
+
+- Very large chains stay readable. The overlay shows the part of the chain around you, the way home and live fights; the rest folds into +N, and a click unfolds it. The Chain tab scrolls the map to you.
+- Long names from the map no longer stretch the list.
+
+SHA-256:
+
+```
+ae9af65e16e5d83651ae922dd40d1b0ee9aed5f763ae0325b023dfe52daa8bb4  THOR-1.17.2-windows.zip
+96061beed62c01d8c48d033af35a84356bd6df3da2b42705af0307911b242b7b  THOR-1.17.2-linux-x64.tar.gz
+```
+
 ## 1.17.1
 
 - The chain map frames the system you are in and names it in the overlay's title.
