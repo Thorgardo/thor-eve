@@ -38,3 +38,5 @@ workflows:
       - shots/**/roll-2.png
       - shots/**/pve-scout.png
       - shots/**/gate-safe.png
+      - shots/**/chain-over-2.png
+      - shots/**/chain-pick.png

@@ -2,6 +2,22 @@
 
 Only versions with a package that was handed out are listed.
 
+## 1.18.0
+
+The release that sums up 1.17.0 to 1.17.2, for Windows, Linux and Mac.
+
+- Chain map: a small drawing of your chain in the Chain tab and as an overlay for the game (Chain map in the Windows bar). Click a system for its card or a short summary.
+- Lines show mass, end of life and size (S, M, L, XL) in the Wanderer colors.
+- The system you are in is framed, other pilots and live fights are marked, and tags and labels from the Wanderer map are shown.
+- Very large chains stay readable: the overlay shows the part around you and folds the rest into +N.
+
+SHA-256:
+
+```
+e8fc2a89158d85da3fe17292a756cd12c22922a04ce6122ea5e9ef08e02b7520  THOR-1.18.0-windows.zip
+446ee627c4ae9c2987d360f7430469a3df9451c7a439e350b0a6c903bd8231b7  THOR-1.18.0-linux-x64.tar.gz
+```
+
 ## 1.17.2
 
 - Very large chains stay readable. The overlay shows the part of the chain around you, the way home and live fights; the rest folds into +N, and a click unfolds it. The Chain tab scrolls the map to you.
