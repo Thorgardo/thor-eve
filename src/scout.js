@@ -291,7 +291,7 @@ class Scout {
 
   holes(list) { return list.map(code => ({ code, to: '', ...this.hole(code) })); }
   via(c) { return c && { hole: c.hole && c.hole !== 'K162' ? c.hole : '', mass: c.mass, eol: !!LIFE[c.time], life: LIFE[c.time] || '', frigate: c.size === 0, gate: c.type === 1, time: c.time === 1 ? 2 : c.time === 2 ? 1 : 0, size: c.type === 1 ? '' : holeSize((this.hole(c.hole) || {}).jump, c.size) }; }
-  base(id) { const s = this.info[id] || {}, m = this.map && this.map.systems.find(x => x.id === id); return { id, name: this.sysName(id), custom: m ? m.custom : '', tag: m ? m.tag : '', cls: className(s.cls), effect: s.effect || '', statics: this.holes(s.statics || []), shattered: !!s.shattered, full: !!s.full, here: [...this.chars.values()].filter(c => c.sys === id && c.online !== false).map(c => ({ name: c.name, mine: !!c.mine })) }; }
+  base(id) { const s = this.info[id] || {}, m = this.map && this.map.systems.find(x => x.id === id); return { id, name: this.sysName(id), custom: m ? m.custom : '', tag: m ? m.tag : '', cls: className(s.cls), effect: s.effect || '', statics: this.holes(s.statics || []), shattered: !!s.shattered, full: !!s.full, here: [...this.chars.values()].filter(c => c.sys === id && c.online !== false).map(c => ({ name: c.name, mine: !!c.mine, me: c === this.followed() })) }; }
   // Statiki dziury, w której jest scout, i domku: najczęściej właśnie je się roluje
   statics() { const f = this.followed(), h = this.homeId(), out = []; for (const id of new Set([f && f.sys, h])) if (id && this.info[id]) for (const s of this.holes(this.info[id].statics || [])) if (s.jump && !out.some(x => x.code === s.code)) out.push({ code: s.code, to: s.to, in: this.sysName(id) }); return out.slice(0, 5); }
   hunt() {

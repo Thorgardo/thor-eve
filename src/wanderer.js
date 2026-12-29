@@ -10,7 +10,13 @@ function parseMapUrl(s) {
   const slug = u.pathname.split('/').filter(Boolean).pop(); if (!slug) throw new Error('The address has no map name at the end');
   return { base: u.origin, slug: decodeURIComponent(slug) };
 }
-const system = s => ({ id: int(s.solar_system_id), name: s.solar_system_name || s.original_name || s.name || '', custom: s.temporary_name || s.custom_name || (s.solar_system_name && s.name !== s.solar_system_name ? s.name : '') || '', tag: s.tag || '', status: int(s.status) || 0, text: [s.status, s.tag, s.description, s.temporary_name, s.custom_name, s.name, typeof s.labels === 'string' ? s.labels : JSON.stringify(s.labels || '')].filter(x => typeof x === 'string').join(' '), visible: s.visible !== false });
+// Oznaczenia z mapy: tag oraz etykiety A, B, C, 1, 2, 3 i własna. Serwer daje etykiety jako JSON w tekście, listę albo tekst z przecinkami.
+function tags(s) {
+  let l = s.labels || [], own = ''; if (typeof l === 'string') try { l = JSON.parse(l); } catch { l = l.split(','); }
+  if (l && !Array.isArray(l) && typeof l === 'object') { own = l.customLabel; l = l.labels; } l = (Array.isArray(l) ? l : []).map(x => String(x).trim().replace(/^l(?=[abc123]$)/, '')).filter(x => /^[abc123]$/i.test(x)).map(x => x.toUpperCase());
+  return [...new Set([s.tag, ...l, own].map(x => typeof x === 'string' ? x.trim() : '').filter(Boolean))].join(' ').slice(0, 12);
+}
+const system = s => ({ id: int(s.solar_system_id), name: s.solar_system_name || s.original_name || s.name || '', custom: s.temporary_name || s.custom_name || (s.solar_system_name && s.name !== s.solar_system_name ? s.name : '') || '', tag: tags(s), status: int(s.status) || 0, text: [s.status, s.tag, s.description, s.temporary_name, s.custom_name, s.name, typeof s.labels === 'string' ? s.labels : JSON.stringify(s.labels || '')].filter(x => typeof x === 'string').join(' '), visible: s.visible !== false });
 const connection = c => ({ a: int(c.solar_system_source), b: int(c.solar_system_target), mass: int(c.mass_status) || 0, time: int(c.time_status) || 0, size: int(c.ship_size_type), hole: c.wormhole_type || '', type: int(c.type) || 0 });
 // Starsze wersje serwera nie podają systemu ani statusu online, wtedy sys = null
 function character(x) {
@@ -62,4 +68,4 @@ function wayHome(map, home, id) {
   const way = route(chain(map, home), id); if (!way.length) return null; const bad = way.filter(n => n.via && danger(n.via)).map(n => ({ from: n.id, to: n.from, level: danger(n.via), mass: n.via.mass === 2, life: LIFE[n.via.time] || '' })); if (!bad.length) return { jumps: way.length - 1, level: 0, bad, detour: 0 };
   const level = Math.max(...bad.map(b => b.level)), safe = { systems: map.systems, connections: map.connections.filter(c => danger(c) < level) }, alt = route(chain(safe, home), id); if (alt.length === way.length) return wayHome(safe, home, id); return { jumps: way.length - 1, level, bad, detour: alt.length ? alt.length - 1 : 0 };
 }
-module.exports = { LIFE, danger, wayHome, Wanderer, parseMapUrl, chain, route, character, system, connection, statics };
+module.exports = { tags, LIFE, danger, wayHome, Wanderer, parseMapUrl, chain, route, character, system, connection, statics };

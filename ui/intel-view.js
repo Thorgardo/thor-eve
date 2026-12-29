@@ -1,4 +1,5 @@
 // Wspólne kawałki karty systemu: zakładka Scout i nakładka w grze
+const tagPill = t => t ? Object.assign(mk('span', t, 'tag'), { title: 'Tag from the map' }) : null;
 const mk = (t, x, c) => { const e = document.createElement(t); if (x !== undefined && x !== null) e.textContent = x; if (c) e.className = c; return e; };
 const box = (c, ...n) => { const e = mk('div', null, c); e.append(...n.filter(x => x !== null && x !== undefined)); return e; };
 const RISK = { danger: 'Dangerous', caution: 'Be careful', quiet: 'Quiet', unknown: 'No data', loading: 'Loading', skip: 'Not checked' };

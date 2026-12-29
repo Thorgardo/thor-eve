@@ -2,6 +2,18 @@
 
 Only versions with a package that was handed out are listed.
 
+## 1.17.1
+
+- The chain map frames the system you are in and names it in the overlay's title.
+- Tags and labels from the Wanderer map (A, B, C, 1, 2, 3 or your own) show on the chain map, in the Chain tab and on the Scout card.
+
+SHA-256:
+
+```
+3249a723ed29c36313f0c8560db113c1de3b3a7b54772e186571962318e7b280  THOR-1.17.1-windows.zip
+bd464ec5f0064d3fc590d056c8835f200bf5aa26134b2c68adde1a32202565ec  THOR-1.17.1-linux-x64.tar.gz
+```
+
 ## 1.17.0
 
 - The Chain tab has a small map of the chain: systems by class, how they connect, pilots and fights. Click a system to open its card.
