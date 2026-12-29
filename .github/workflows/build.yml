@@ -14,8 +14,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: macos-14, pack: mac-arm64, app: dist/box-mac-arm64/THOR/THOR.app/Contents/MacOS/THOR }
           - { os: macos-15, pack: mac-arm64, app: dist/box-mac-arm64/THOR/THOR.app/Contents/MacOS/THOR }
+          - { os: macos-15-intel, pack: mac-x64, app: dist/box-mac-x64/THOR/THOR.app/Contents/MacOS/THOR }
           - { os: macos-26, pack: mac-arm64, app: dist/box-mac-arm64/THOR/THOR.app/Contents/MacOS/THOR }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
