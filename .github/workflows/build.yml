@@ -28,3 +28,6 @@ jobs:
       - run: npm run pack -- ${{ matrix.pack }}
       - run: node test/app.js ${{ matrix.app }}
         env: { OH_OUT: shots }
+      - if: runner.os == 'Windows'
+        run: node test/app.js ${{ matrix.app }} mouse.js
+        env: { OH_OUT: shots-mouse }

@@ -23,6 +23,8 @@ const gameDir = () => S.gameDir || path.join(logs(), 'Gamelogs'); const lootDir 
 const web = { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, nodeIntegration: false, backgroundThrottling: false, spellcheck: false };
 const ui = f => path.join(__dirname, '..', 'ui', f);
 const guard = w => { w.webContents.setWindowOpenHandler(() => ({ action: 'deny' })); w.webContents.on('will-navigate', e => e.preventDefault()); return w; };
+let down = false; // THOR się zamyka: okna znikają jedno po drugim, a spóźnione odświeżenia nie mogą ich już dotykać
+const alive = fn => (...a) => down ? undefined : fn(...a);
 const push = (w, ch, d) => { if (w && !w.isDestroyed()) w.webContents.send('push:' + ch, d); };
 const onScreen = b => b && screen.getAllDisplays().some(d => b.x < d.bounds.x + d.bounds.width - 60 && b.x + b.width > d.bounds.x + 60 && b.y >= d.bounds.y - 10 && b.y < d.bounds.y + d.bounds.height - 40);
 
@@ -34,7 +36,7 @@ function overlay(opts, f) {
 function display() { return screen.getAllDisplays()[S.display] || screen.getPrimaryDisplay(); }
 function makeWindows() {
   main = guard(new BrowserWindow({ width: 1240, height: 820, minWidth: 940, minHeight: 620, ...(onScreen(S.bounds) ? S.bounds : {}), backgroundColor: '#0d1114', titleBarStyle: 'hidden', ...(OS === 'darwin' ? { trafficLightPosition: { x: 14, y: 13 } } : {}), titleBarOverlay: { color: '#0d1114', symbolColor: '#87939a', height: 40 }, autoHideMenuBar: true, title: 'THOR', icon: ui('icon.png'), webPreferences: web }));
-  main.loadFile(ui('index.html')); main.on('close', () => { S.bounds = main.getBounds(); fs.writeFileSync(file('settings.json'), JSON.stringify(S, null, 1)); }); main.on('closed', () => app.quit());
+  main.loadFile(ui('index.html')); main.on('close', () => { S.bounds = main.getBounds(); fs.writeFileSync(file('settings.json'), JSON.stringify(S, null, 1)); }); main.on('closed', () => { down = true; app.quit(); });
   const b = display().bounds;
   if (COMBAT) hud = overlay({ width: 380, height: 230, minWidth: 320, minHeight: 170, x: b.x + 40, y: b.y + Math.round(b.height * 0.55), ...(onScreen(S.hudBounds) ? S.hudBounds : {}), resizable: false }, 'hud.html');
   if (COMBAT) tags = overlay({ x: b.x, y: b.y, width: b.width, height: b.height, resizable: false, enableLargerThanScreen: true }, 'tags.html');
@@ -43,13 +45,13 @@ function makeWindows() {
   // To okno ma pole tekstowe, więc od początku może dostać klawiaturę (przełączanie focusable w locie psuło je na Windows). Mysz i kłódka działają jak w karcie scouta
   pilot = overlay({ width: 300, height: 90, minWidth: 260, minHeight: 30, x: b.x + 360, y: b.y + Math.round(b.height * 0.55) - 10, ...(onScreen(S.pilotBounds) ? S.pilotBounds : {}), resizable: false, focusable: true }, 'pilot.html');
   rollw = overlay({ width: 340, height: 120, minWidth: 300, minHeight: 30, x: b.x + 760, y: b.y + Math.round(b.height * 0.55) - 190, ...(onScreen(S.rollBounds) ? S.rollBounds : {}), resizable: false, focusable: true }, 'roll.html');
-  chainw = overlay({ width: 290, height: 120, minWidth: 200, minHeight: 30, x: b.x + 40, y: b.y + Math.round(b.height * 0.2), ...(onScreen(S.chainBounds) ? S.chainBounds : {}), resizable: false }, 'chain.html');
+  chainw = overlay({ width: 290, height: 120, minWidth: 200, minHeight: 30, x: b.x + b.width - 330, y: b.y + Math.round(b.height * 0.12), ...(onScreen(S.chainBounds) ? S.chainBounds : {}), resizable: false }, 'chain.html');
   // Zapamiętane położenie może pochodzić sprzed zmiany ekranu, więc każde okno od razu trafia na siatkę pikseli
-  for (const [k, w] of Object.entries({ hud, scout: card, gate, pilot, roll: rollw, chain: chainw })) if (w) spot[k] = new Place(w, w.getBounds(), r => screen.getDisplayMatching(r)); screen.on('display-metrics-changed', () => { for (const p of Object.values(spot)) p.redo(); });
+  for (const [k, w] of Object.entries({ hud, scout: card, gate, pilot, roll: rollw, chain: chainw })) if (w) spot[k] = new Place(w, w.getBounds(), r => screen.getDisplayMatching(r)); screen.on('display-metrics-changed', () => { if (!down) for (const p of Object.values(spot)) p.redo(); });
   for (const w of [card, gate, pilot, rollw, chainw, hud, tags]) if (w) w.once('ready-to-show', apply);
 }
 function apply() {
-  if (!card || [card, gate, pilot, rollw, chainw, hud, tags].some(w => w && w.isDestroyed())) return;
+  if (down || !card || [card, gate, pilot, rollw, chainw, hud, tags].some(w => w && w.isDestroyed())) return;
   const show = (w, on) => on ? w.showInactive() : w.hide();
   if (tags) { const db = display().bounds, tb = tags.getBounds(); if (db.x !== tb.x || db.y !== tb.y || db.width !== tb.width || db.height !== tb.height) tags.setBounds(db); }
   for (const w of [hud, tags, card, gate, pilot, rollw, chainw]) if (w) w.setAlwaysOnTop(true, 'screen-saver');
@@ -59,6 +61,7 @@ function apply() {
 function setLock(k, open) { unlocked[k] = open; if (!open) { hold[k in hold ? k : 'tags'] = false; if (drag && drag.k === k) drag = null; } apply(); }
 // Nakładki przepuszczają kliknięcia do gry. Mysz łapią tylko nad kłódką, a po odblokowaniu także nad elementami do przesuwania.
 function mouse() {
+  if (down) return;
   const p = screen.getCursorScreenPoint();
   if (drag && (p.x !== drag.at.x || p.y !== drag.at.y)) { const d = drag, dx = p.x - d.p.x, dy = p.y - d.p.y; d.at = p; spot[d.k].set(!d.size ? { x: d.b.x + dx, y: d.b.y + dy } : d.k === 'hud' ? { width: Math.max(320, d.b.width + dx), height: Math.max(170, d.b.height + dy) } : { width: Math.max(MINW[d.k], d.b.width + dx) }); }
   for (const [k, w] of [['hud', hud], ['tags', tags], ['scout', card], ['gate', gate], ['pilot', pilot], ['roll', rollw], ['chain', chainw]]) {
@@ -77,6 +80,7 @@ function current() {
   return tailer.chars.get(auto) || best;
 }
 function tick() {
+  if (down) return;
   try {
     if (replay) replay.tick(); tailer.tick(); if (!COMBAT) return; // logi walki dają tu tylko listę postaci z tego komputera
     const c = current(), now = replay ? replay.now() : tailer.now(); const snap = c ? c.snapshot(now) : null;
@@ -186,11 +190,11 @@ app.whenReady().then(() => {
   prices = readJson('prices.json', {});
   session.defaultSession.setSpellCheckerEnabled(false);
   session.defaultSession.setPermissionRequestHandler((_w, _p, cb) => cb(false));
-  for (const [k, fn] of Object.entries(H)) ipcMain.handle('api:' + k, (_e, ...a) => fn(...a));
+  for (const [k, fn] of Object.entries(H)) ipcMain.handle('api:' + k, (_e, ...a) => down ? null : fn(...a));
   tailer = new Tailer({ window: S.window, gap: S.gap }); tailer.setDir(gameDir());
-  scout = new Scout({ fetch: safeFetch, dir: app.getPath('userData'), settings: () => S, chatDir: () => path.join(S.gameDir ? path.dirname(S.gameDir) : logs(), 'Chatlogs'), localChars: () => [...tailer.chars.values()], notify: pushScout, alert: (kind, text) => { for (const w of [main, card]) push(w, 'scoutAlert', { kind, text, t: Date.now() }); } });
-  pilots = new PilotCheck({ scout, settings: () => S, notify: pushPilot });
-  gates = new GateCheck({ scout, settings: () => S, notify: pushGate, alert: (kind, text) => push(main, 'scoutAlert', { kind, text, t: Date.now() }) });
+  scout = new Scout({ fetch: safeFetch, dir: app.getPath('userData'), settings: () => S, chatDir: () => path.join(S.gameDir ? path.dirname(S.gameDir) : logs(), 'Chatlogs'), localChars: () => [...tailer.chars.values()], notify: alive(pushScout), alert: (kind, text) => { for (const w of [main, card]) push(w, 'scoutAlert', { kind, text, t: Date.now() }); } });
+  pilots = new PilotCheck({ scout, settings: () => S, notify: alive(pushPilot) });
+  gates = new GateCheck({ scout, settings: () => S, notify: alive(pushGate), alert: (kind, text) => push(main, 'scoutAlert', { kind, text, t: Date.now() }) });
   protocol.handle('thor-img', (h => r => h(r.url))(require('./images').images(safeFetch, file('images'), { 'User-Agent': 'THOR EVE companion' })));
   makeWindows(); const tk = mapToken(); if (S.mapUrl && tk) try { scout.connect({ ...parseMapUrl(S.mapUrl), token: tk }); } catch { /* zły adres: ustawienia pokażą puste połączenie */ }
   scout.live(); setInterval(() => { scout.tick().catch(e => console.error(e)); gates.tick(); }, 1000); setInterval(() => clip().catch(e => console.error(e)), 800);
@@ -205,6 +209,7 @@ function pinCursor() {
   const c = current(); if (!c) return; let n = ''; for (let i = c.recent.length - 1; i >= 0; i--) if (c.recent[i].dir === 'out' && c.recent[i].type !== 'rep') { n = c.recent[i].name; break; }
   if (!n) return; const p = screen.getCursorScreenPoint(), b = tags.getBounds(); push(tags, 'pinat', { name: n, x: p.x - b.x, y: p.y - b.y });
 }
-app.on('second-instance', () => { if (main) { if (main.isMinimized()) main.restore(); main.focus(); } });
+app.on('second-instance', () => { if (main && !down) { if (main.isMinimized()) main.restore(); main.focus(); } });
+app.on('before-quit', () => { down = true; });
 app.on('will-quit', () => globalShortcut.unregisterAll());
 app.on('window-all-closed', () => app.quit());

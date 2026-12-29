@@ -20,6 +20,7 @@ function kindRow(s) {
   return box('sh', name, box('pr', j('cold', 'out'), j('hot', 'out')), box('pr', j('cold', 'back'), j('hot', 'back')));
 }
 function draw() {
+  if (held(draw)) return;
   if (!g) return; const k = JSON.stringify([g, edit]); if (k === sig || (edit && document.activeElement && document.activeElement.closest('.pr'))) return; sig = k; const h = g.hole, l = g.left;
   if (document.activeElement !== $('hc')) $('hc').value = h ? h.code : ''; $('hi').textContent = h ? `${h.cls ? 'to ' + h.cls + ', ' : ''}${Math.round(h.total)}k t, max ${Math.round(h.jump)}k a jump` : 'Pick the hole you roll'; $('hi').title = $('hi').textContent;
   $('nr').replaceChildren(...(!h || !g.jumps ? g.near.filter(x => !h || x.code !== h.code).map(x => { const b = key(x.code + ' ', '', `Static of ${x.in}`, () => send({ code: x.code })); if (x.to) b.append(cls(x.to)); return b; }) : [])); $('nr').style.display = $('nr').childElementCount ? '' : 'none'; $('mp').style.display = h ? '' : 'none'; $('rs').disabled = !h; $('un').disabled = !g.can;

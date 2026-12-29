@@ -8,6 +8,7 @@ $('lock').onclick = () => api.call('lock', 'chain', !open); $('x').onclick = () 
 function pickSys(id) { pick = id === pick ? 0 : id; draw(); } // drugi klik zwija opis
 const line = (a, b, c) => { const e = box('l' + (c ? ' ' + c : ''), mk('span', a)); if (b) e.append(mk('span', b)); return e; };
 function draw() {
+  if (held(draw)) return;
   if (!s) return; const k = JSON.stringify([s, pick, Math.floor(Date.now() / 30000)]); if (k === sig) return; sig = k; const live = new Set(s.fights), n = s.chain.length, r = s.chain.find(x => x.id === pick), m = s.map;
   $('cn').textContent = n > 1 ? `${n} systems${m.error ? ', map not updating' : s.me ? s.me.on ? `, you: ${s.me.sys}` : `, you are outside: ${s.me.sys}` : ', your position unknown'}` : !m.set ? 'connect your map in Settings' : m.error || (!m.ok ? 'loading the map...' : !s.home ? 'set your home in the Chain tab' : 'nothing connected to home'); drawMap($('m'), s, live, { width: Math.max(240, innerWidth - 8), follow: false, rows: Math.max(8, Math.floor(540 / 39 * Math.min(1.25, 290 / innerWidth + .25))), redraw: () => { sig = ''; draw(); } });
   const cut = n - $('m').dataset.shown, back = $('m').querySelector('.mk button'); if (n > 1 && cut) $('cn').textContent = `${$('m').dataset.shown} of ` + $('cn').textContent; $('bk').hidden = !back; $('bk').onclick = () => back.click();

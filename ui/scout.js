@@ -27,6 +27,7 @@ function drawFights() {
 }
 // Najwyżej osiem wąskich linijek. Pełne dane są w zakładce Scout.
 function draw() {
+  if (held(draw)) return;
   drawFights(); const c = last && last.over; if (last) $('wn').replaceChildren(...last.cut.slice(0, 2).map(w => line(w.short, last.chars.filter(x => x.mine).length > 1 ? w.who.split(' ')[0] : '', 'wr' + (w.level < 2 ? ' y1' : ''))), ...last.sightings.slice(0, 2).map(w => line(`${w.foe ? 'Enemy' : 'Target'} ${w.name} ${w.how === 'active' ? 'active in' : 'lives in'} ${w.sysName}`, `${w.jumps} j`, 'wt' + (w.foe ? ' foe' : '')))); if (!c && last && ($('fg').childElementCount || $('wn').childElementCount)) { $('nm').textContent = 'Chain watch'; $('cl').replaceChildren(); $('rk').replaceChildren(); $('bd').replaceChildren(); } $('al').textContent = alarm && Date.now() - alarm.t < 30000 ? alarm.text : '';
   if (c) {
     const n = [], hot = c.hot.slice(0, 3), live = last.feed.on, foes = c.residents.filter(r => !r.left), r = foes[0] || c.residents[0];

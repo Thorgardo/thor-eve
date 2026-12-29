@@ -18,6 +18,7 @@ addEventListener('blur', () => { if (pick) done(); });
 const av = mk('input'); av.id = 'av'; av.placeholder = 'avoid...'; av.setAttribute('aria-label', 'System to avoid'); av.autocomplete = 'off'; av.spellcheck = false; typing($('to'), id => api.call('gate', { dest: id })); typing(av, id => { av.value = ''; api.call('gate', { avoid: id }); });
 const key = (t, c, title, fn) => { const b = tip(mk('button', t, c), title); b.onclick = fn; return b; };
 function draw() {
+  if (held(draw)) return;
   if (!g || pick) return; const s = JSON.stringify([g, Math.floor(Date.now() / 20000)]); if (s === sig) return; sig = s;
   $('fr').replaceChildren(g.from ? (g.from.wh ? mk('span', g.from.name) : sn(g.from)) : mk('span', 'no scout', 'dim')); $('to').value = g.dest ? g.dest.name : ''; const r = g[g.mode] || g.short;
   const st = $('st'); st.className = ''; st.textContent = !g.dest ? 'Set a destination' : g.from && g.from.wh ? 'In a wormhole' : g.error ? g.error : !r ? 'Checking...' : r.jumps === 0 ? 'Arrived' : ''; if (g.error) st.className = 'bad y';

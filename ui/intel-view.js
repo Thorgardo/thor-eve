@@ -1,4 +1,8 @@
 // Wspólne kawałki karty systemu: zakładka Scout i nakładka w grze
+// Przeglądarka gubi klik, gdy element zniknie między wciśnięciem a puszczeniem przycisku. Dlatego okno nie przerysowuje się, póki przycisk jest wciśnięty; robi to zaraz potem.
+let press = 0; const waiting = new Set(), free = () => { press = 0; const l = [...waiting]; waiting.clear(); for (const f of l) f(); };
+const held = fn => { if (!press || Date.now() - press > 1500) return false; waiting.add(fn); return true; };
+addEventListener('pointerdown', () => { press = Date.now(); setTimeout(() => { if (press && Date.now() - press >= 1500) free(); }, 1600); }, true); addEventListener('click', () => { press = 0; }, true); for (const t of ['pointerup', 'pointercancel', 'blur']) addEventListener(t, () => setTimeout(free, 0), true);
 const tagPill = t => t ? Object.assign(mk('span', t, 'tag'), { title: 'Tag from the map' }) : null;
 const mk = (t, x, c) => { const e = document.createElement(t); if (x !== undefined && x !== null) e.textContent = x; if (c) e.className = c; return e; };
 const box = (c, ...n) => { const e = mk('div', null, c); e.append(...n.filter(x => x !== null && x !== undefined)); return e; };

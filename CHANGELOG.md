@@ -2,6 +2,12 @@
 
 Only versions with a package that was handed out are listed.
 
+## 1.18.1
+
+- Fixed: clicks on the Chain map overlay were often lost while kills or the map were refreshing. The same fix covers the other overlays and the Chain and Scout tabs.
+- Fixed: an "Object has been destroyed" error when closing THOR.
+- The Chain map no longer opens on top of the Scout card.
+
 ## 1.18.0
 
 The release that sums up 1.17.0 to 1.17.2, for Windows, Linux and Mac.

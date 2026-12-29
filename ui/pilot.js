@@ -10,6 +10,7 @@ const ln = (a, b, c) => { const e = box('ln' + (c ? ' ' + c : '')), x = mk('span
 const ago = t => since(t).replace(' min ago', 'm').replace(' h ago', 'h').replace(' days ago', 'd').replace('just now', 'now'), age = t => { const d = (Date.now() - t) / 864e5; return d < 60 ? Math.max(1, Math.round(d)) + ' days' : d < 730 ? Math.round(d / 30.4) + ' months' : (d / 365.25).toFixed(1) + ' years'; };
 const km = (t, id) => { const b = mk('button', t, 'lk'); b.title = 'Open on zKillboard'; b.onclick = () => api.call('openKill', id); return b; };
 function draw() {
+  if (held(draw)) return;
   const k = JSON.stringify([p, msg, Math.floor(Date.now() / 30000)]); if (k === sig) return; sig = k; $('zk').hidden = !(p && p.id); $('po').replaceChildren(...(p && p.id ? [pic('char', p.id, 36, p.name)] : []));
   $('nm').textContent = p ? p.name : 'Pilot check'; $('co').textContent = !p ? msg || 'Copy a name and click paste' : p.corpName ? p.corpName + (p.allianceName ? ' · ' + p.allianceName : '') : p.busy ? 'Checking...' : ''; $('co').title = $('co').textContent; const f = p && p.fight, own = p && p.ties.some(t => t.k === 'own'); $('lv').replaceChildren(...(f && !own ? [risk(f.level)] : []));
   $('ty').replaceChildren(...(p ? p.ties.map(t => ln(t.text, t.t ? ago(t.t) : '', 'ty ' + t.k)) : [])); const n = [];

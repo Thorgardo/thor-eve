@@ -106,6 +106,7 @@ function drawHunt(s) {
   $('hl').replaceChildren(...(ok ? h.rows.map(huntRow) : [])); if (ok && !h.rows.length) $('hl').append(note(h.rest.some(x => x.why === 'loading') ? 'Loading kill history...' : 'Nothing worth hunting in the chain right now')); $('hr').replaceChildren(...(ok && h.rest.length ? [mk('span', 'Not now:', 'dim'), ...h.rest.map(x => tip(box('hop', cls(x.cls), mk('span', x.name)), x.why))] : []));
 }
 function drawScout() {
+  if (held(drawScout)) return;
   if (!sc) return; const s = sc, key = JSON.stringify([view === 'scout' ? [s.card, s.chars, s.lookup, s.follow, s.who, s.hole, s.cut, s.watch] : view === 'hunt' ? [s.hunt, s.map] : [s.chain, s.loops, s.map, s.home, s.fights, s.homeGuess, s.cut, s.sightings, s.watch, s.feed.on, s.feed.off, [...openF], pick, pick && s.peek], view, Math.floor(Date.now() / 30000)]); if (key === shown || (view !== 'scout' && view !== 'chain' && view !== 'hunt')) return; shown = key; if (view === 'hunt') return drawHunt(s);
   if (view === 'scout') {
     const f = $('fw'); if (document.activeElement !== f) { const o = [['auto', 'Follow: whoever jumped last'], ...s.chars.map(c => [c.id, `${c.name}${c.sys ? ', ' + c.sys : ''}${c.mine ? '' : ' (map)'}`])]; f.replaceChildren(...o.map(([v, t]) => { const e = mk('option', t); e.value = v; return e; })); f.value = s.chars.some(c => c.id === s.follow) ? s.follow : 'auto'; }
