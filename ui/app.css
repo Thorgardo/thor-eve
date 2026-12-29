@@ -71,3 +71,4 @@ table{width:100%;border-collapse:collapse;margin-bottom:20px}th{font-weight:400;
 .fcl{display:flex}.fcl button{padding:1px 10px;margin-left:-1px;color:var(--dim)}.fcl button.on{color:#fff;background:#1d3640;border-color:#3f7f92;position:relative}
 /* macOS: przyciski okna po lewej */
 .mac header{padding:0 16px 0 84px}
+.arr{width:0;height:0;align-self:center;justify-self:center;border:5px solid transparent;border-right:8px solid;border-left:0}
