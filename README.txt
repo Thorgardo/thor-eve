@@ -3,9 +3,14 @@ THOR - wormhole scouting overlay for EVE Online
 THOR is the new name of Overheat. Your Overheat settings are copied on the first start.
 This version is about scouting only. The combat panels and the fleet log are switched off.
 
-1. Unzip the whole folder and run THOR.exe.
-   Windows may warn about an unknown publisher (the file is not signed):
-   "More info" -> "Run anyway".
+1. Unzip the whole folder and start THOR:
+   Windows: run THOR.exe. The file is not signed, so Windows may warn about an unknown
+   publisher: "More info" -> "Run anyway".
+   Mac: move THOR.app to Applications and open it. macOS blocks it at first, because it is not
+   notarized by Apple: go to System Settings > Privacy & Security and click "Open Anyway". Allow
+   access to Documents when asked, that is where EVE writes its logs.
+   Linux: run ./thor in the unpacked folder. If it says that the sandbox is off, run the
+   command it prints once. It works through X11 (XWayland on Wayland desktops).
 2. Set EVE to "Fixed Window" mode, otherwise the game covers the overlay.
 3. Open Settings > Scout, paste your Wanderer map address and the map API token (from the
    map settings), click Connect, then type your home system in the Chain tab.
@@ -80,7 +85,11 @@ Been here before: THOR remembers your own visits and d-scans on this computer.
 Residents are guessed from kills. No kills on record does not mean nobody is there.
 Your notes and scan history stay on this computer.
 
-Shortcuts: Ctrl+Shift+F9 lock/unlock the overlays, Ctrl+Shift+F10 show/hide them.
+Shortcuts: Ctrl+Shift+F9 lock/unlock the overlays, Ctrl+Shift+F10 show/hide them. On a Mac use
+Cmd instead of Ctrl for copy and paste, and fn with the F keys if yours need it.
+
+Log folder: THOR looks in Documents/EVE/logs, on Linux first in the Steam (Proton) folder of
+EVE. If you play through Lutris or keep the logs elsewhere, pick the folder in Settings.
 
 It reads the Gamelogs and Local chat log text files the game writes itself, and the clipboard
 text to recognise a d-scan (can be turned off in Settings).
@@ -91,7 +100,8 @@ Network: zKillboard (kill history and live kills), CCP's official public API (ES
 systems, corporations), CCP's image server (ship icons, corp logos), EVE Apex (evictions),
 EveWho (corp size and changes), dscan.info only when you click "d-scan", and your own
 Wanderer map. zKillboard sees which systems and pilots you look up.
-The map token is sent only to your map and is stored encrypted by Windows.
+The map token is sent only to your map and is stored encrypted by your system. On
+Linux that needs a keyring (GNOME Keyring or KWallet); without one, THOR forgets it on exit.
 
 Credits
 Author: Thorgard Severasse, https://zkillboard.com/character/97043375/

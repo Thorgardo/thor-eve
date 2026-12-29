@@ -3,6 +3,9 @@ on:
   push:
     branches: [main, "test/**"]
   workflow_dispatch:
+concurrency:
+  group: ${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -27,15 +30,6 @@ jobs:
         run: codesign --verify --deep --strict --verbose=2 dist/box-mac-arm64/THOR/THOR.app
       - run: node test/app.js ${{ matrix.app }}
         env: { OH_OUT: shots }
-      - if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: screenshots-${{ matrix.pack }}
-          retention-days: 3
-          path: |
-            shots/scout.png
-            shots/set-top.png
-            shots/card.png
-            shots/roll-*.png
-            shots/gate-safe.png
-            shots/pve-scout.png
+      - if: always() && startsWith(github.ref, 'refs/heads/test/')
+        shell: bash
+        run: for f in pve-scout set-top card roll-2; do echo "IMG $f"; base64 < shots/$f.png | tr -d '\r\n' | fold -w 4000; echo; echo "END $f"; done
