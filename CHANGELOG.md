@@ -10,12 +10,15 @@ The release that sums up 1.17.0 to 1.17.2, for Windows, Linux and Mac.
 - Lines show mass, end of life and size (S, M, L, XL) in the Wanderer colors.
 - The system you are in is framed, other pilots and live fights are marked, and tags and labels from the Wanderer map are shown.
 - Very large chains stay readable: the overlay shows the part around you and folds the rest into +N.
+- The Mac packages of this version were checked but not started on a Mac. Version 1.16.0 passed the full test on macOS (Intel through Rosetta). If something does not work, please open an issue.
 
 SHA-256:
 
 ```
 e8fc2a89158d85da3fe17292a756cd12c22922a04ce6122ea5e9ef08e02b7520  THOR-1.18.0-windows.zip
 446ee627c4ae9c2987d360f7430469a3df9451c7a439e350b0a6c903bd8231b7  THOR-1.18.0-linux-x64.tar.gz
+d698cc94840934669fa3841eb10aad824d55e8291f442fb1224d5163c181a164  THOR-1.18.0-mac-arm64.zip
+d533e3ee1586d0c44b51fe1aeaaf5cdc6386cea2588ca9ac5cfe75e001e5e6fb  THOR-1.18.0-mac-x64.zip
 ```
 
 ## 1.17.2
