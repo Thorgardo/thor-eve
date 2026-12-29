@@ -31,15 +31,26 @@ A wormhole scouting overlay for EVE Online. THOR reads your [Wanderer](https://d
 
 The screenshots use a made-up chain, and the fights in them were generated for testing. They did not happen.
 
-## Install (Windows)
+## Install
 
-1. Download `THOR-x.y.z-windows.zip` from [Releases](https://github.com/Thorgardo/thor-eve/releases).
-2. Check it if you like: `Get-FileHash THOR-x.y.z-windows.zip` in PowerShell should print the SHA-256 listed in [CHANGELOG.md](CHANGELOG.md).
-3. Unzip it anywhere and run `THOR.exe`. The package is not signed, so Windows may warn you the first time.
-4. In Settings, enter your map address and a map API token. The token is encrypted by Windows and is sent only to your map.
-5. In the Chain tab, enter the J-code of your home.
+Download the package for your system from [Releases](https://github.com/Thorgardo/thor-eve/releases) and unzip it.
 
-Run EVE in windowed or fixed window mode so the overlays stay on top. `Ctrl+Shift+F9` locks and unlocks them, `Ctrl+Shift+F10` hides them. [README.txt](README.txt) describes every feature.
+| System | Package | Start it |
+|---|---|---|
+| Windows 10 or 11 | `THOR-x.y.z-windows.zip` | `THOR.exe`. Not signed, so Windows may warn you: "More info", "Run anyway" |
+| Mac, Apple Silicon (coming soon) | `THOR-x.y.z-mac-arm64.zip` | Move `THOR.app` to Applications and open it. macOS blocks it the first time, because it is not notarized: System Settings, Privacy & Security, "Open Anyway" |
+| Mac, Intel (coming soon) | `THOR-x.y.z-mac-x64.zip` | Same as above |
+| Linux x64 | `THOR-x.y.z-linux-x64.tar.gz` | `./thor`. If it says that the sandbox is off, run the command it prints once |
+
+SHA-256 sums are in [CHANGELOG.md](CHANGELOG.md). Then:
+
+1. In Settings, enter your map address and a map API token. The token is encrypted by your system and is sent only to your map.
+2. In the Chain tab, enter the J-code of your home.
+3. Run EVE in windowed or fixed window mode so the overlays stay on top.
+
+`Ctrl+Shift+F9` locks and unlocks the overlays, `Ctrl+Shift+F10` hides them. [README.txt](README.txt) describes every feature.
+
+**Linux notes.** THOR finds the logs of EVE installed through Steam (Proton). For Lutris or another place, pick the folder in Settings. It runs through X11, on Wayland desktops through XWayland, because Wayland does not let an app place its own windows. Without a keyring (GNOME Keyring or KWallet) the map token is kept only until you close THOR.
 
 ## Limits
 
@@ -47,14 +58,14 @@ Residents, hours and potential are worked out from killmails. No kills on record
 
 ## Build from source
 
-Needs Node.js 22 or newer.
+Needs Node.js 22 or newer. Packing for Mac on another system also needs [rcodesign](https://github.com/indygreg/apple-platform-rs) (set `RCODESIGN` to its path).
 
 ```sh
 npm install
 npm start           # run it
 npm test            # unit tests
-npm run test:app    # the whole app against a fake map (Linux, needs xvfb and curl)
-npm run pack        # Windows package in dist/
+npm run test:app    # the whole app against a fake map (needs curl, on Linux also xvfb)
+npm run pack        # all packages in dist/, or one: npm run pack -- win | linux | mac-arm64 | mac-x64
 ```
 
 ## Privacy

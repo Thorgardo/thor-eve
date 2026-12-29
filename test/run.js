@@ -86,5 +86,7 @@ for (const f of fs.readdirSync(dir)) {
   assert.equal(so, out); assert.equal(si, inn); assert.equal(sec, out);
   console.log(f, h.name, 'walk', c.fights.length, 'out', so, 'in', si, 'repIn', c.fights.reduce((a, x) => a + x.repIn, 0), 'ISK', c.bounties.reduce((a, b) => a + b.amount, 0), 'flota', c.fleet.length, (Date.now() - t0) + 'ms');
 }
+{ const O = require('../src/os'), D = '/home/a/Documents'; assert.equal(O.logs('win32', 'x', 'C:\\Users\\a\\Documents', () => false), 'C:\\Users\\a\\Documents\\EVE\\logs'); assert.equal(O.logs('linux', '/home/a', D, () => false), D + '/EVE/logs'); const st = O.logs('linux', '/home/a', D, d => d.includes('compatdata/8500') && d.includes('/My Documents/')); assert.equal(st, '/home/a/.local/share/Steam/steamapps/compatdata/8500/pfx/drive_c/users/steamuser/My Documents/EVE/logs'); assert.equal(O.logs('darwin', '/Users/a', '/Users/a/Documents', () => true), '/Users/a/Documents/EVE/logs');
+  const safe = (ok, b) => ({ isEncryptionAvailable: () => ok, getSelectedStorageBackend: () => b }); assert.equal(O.canKeep('linux', safe(true, 'basic_text')), false); assert.equal(O.canKeep('linux', safe(true, 'gnome_libsecret')), true); assert.equal(O.canKeep('win32', safe(true)), true); assert.equal(O.canKeep('darwin', safe(false)), false); }
 console.log('linie combat', tot, 'nierozpoznane', unk);
 if (process.argv[3]) for (const f of fs.readdirSync(process.argv[3])) { const b = fs.readFileSync(path.join(process.argv[3], f)); const r = parseLoot(decode(b)); console.log('loot', r.length, new Set(r.map(x => x.who)).size, 'pilotów'); }

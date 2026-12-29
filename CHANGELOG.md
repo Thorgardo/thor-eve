@@ -2,6 +2,19 @@
 
 Only versions with a package that was handed out are listed.
 
+## 1.16.0
+
+- THOR now runs on Linux too. It finds the logs of EVE installed through Steam (Proton).
+- Fixed on Windows: the Scout card could show up although it was hidden or there was no scout.
+- Packages for Mac will follow once they are tested on a Mac.
+
+SHA-256:
+
+```
+45235dedd551923b239d675ec5747ed938a692814f7b95006355543a2858eb16  THOR-1.16.0-windows.zip
+6d5e48081bb82423e041224fb57d4adc63b07b307a7964aeffb9472db5b631db  THOR-1.16.0-linux-x64.tar.gz
+```
+
 ## 1.15.1
 
 - PvE potential is a tile in the Scout tab, next to PvP potential. The Chain tab only marks the holes worth farming.
