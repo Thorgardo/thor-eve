@@ -1,0 +1,47 @@
+# Changelog
+
+Only versions with a package that was handed out are listed.
+
+## 1.15.1
+
+- PvE potential is a tile in the Scout tab, next to PvP potential. The Chain tab only marks the holes worth farming.
+- Farmed classes and the on/off switch are in Settings.
+- THOR is now under the MIT License.
+
+SHA-256 of `THOR-1.15.1-windows.zip`:
+
+```
+3b296b66ba6ce048f4013283487f85aa0bf63432650c313ab674a032d11a472e
+```
+
+## 1.15.0
+
+- Rolling: only two rollers, Heavy and Light, each jumping hot or cold. The four masses can be changed in one place.
+- PvE potential: how quiet a hole is, and how many combat sites your last scanner list shows.
+- CCP copyright notice as their developer licence asks for it.
+
+## 1.14.1
+
+- Overlays keep their size and do not shake while you drag them at 125, 150 or 175% display scaling.
+- The "paste" button on the Scout card is now "d-scan".
+
+## 1.14.0
+
+- Hunt tab and Rolling overlay, both on trial.
+
+## 1.13
+
+- Pilot check overlay. A name copied in game can be pasted straight into the Scout card.
+
+## 1.12.0
+
+- The Chain tab shows the system card next to the list, with keys to step through it.
+- Padlock on the Gate check window.
+
+## 1.11
+
+- Gate check overlay with shortest and safest routes and systems to avoid. New icon.
+
+## 1.10.0
+
+- Signatures, chat report, way home warning, watched corps, hole types, own visits.

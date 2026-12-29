@@ -1,0 +1,23 @@
+{
+  "name": "thor",
+  "version": "1.15.1",
+  "description": "Wormhole scouting overlay for EVE Online",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node test/run.js",
+    "test:app": "bash test/integration.sh",
+    "pack": "electron-packager . THOR --platform=win32 --arch=x64 --out=dist --overwrite --icon=ui/icon.ico --asar --ignore=^/test --ignore=^/dist --ignore=^/docs && node test/english.js dist/THOR-win32-x64"
+  },
+  "keywords": [],
+  "author": "Thorgard Severasse",
+  "license": "MIT",
+  "private": true,
+  "devDependencies": {
+    "@electron/packager": "^20.3.1",
+    "@fontsource/saira": "^6.0.1",
+    "@fontsource/saira-semi-condensed": "^6.0.1",
+    "electron": "^45.8.2"
+  },
+  "productName": "THOR"
+}
