@@ -1,7 +1,7 @@
 // Prawdziwy kursor na nakładce Chain map: node test/app.js [THOR] mouse.js. Windows: user32 przez PowerShell, Linux: xdotool. Macowi trzeba by dać uprawnienia, więc tam nie działa.
 const { spawn, execFileSync } = require('child_process'), fs = require('fs'), path = require('path'), { screen } = require('electron'), B = 'http://127.0.0.1:8123', ids = JSON.parse(process.env.OH_SYSTEMS), wait = ms => new Promise(r => setTimeout(r, ms));
 function cursor() {
-  if (process.platform !== 'win32') { const x = (...a) => execFileSync('xdotool', a.map(String)); return { move: (a, b) => x('mousemove', a, b), down: () => x('mousedown', 1), up: () => x('mouseup', 1), end() {} }; }
+  if (process.platform !== 'win32') { const x = (...a) => execFileSync('xdotool', a.map(String)); return { move: (a, b) => { const k = screen.getPrimaryDisplay().scaleFactor; x('mousemove', Math.round(a * k), Math.round(b * k)); }, down: () => x('mousedown', 1), up: () => x('mouseup', 1), end() {} }; }
   const p = spawn('powershell', ['-NoProfile', '-Command', '-'], { stdio: ['pipe', 'ignore', 'inherit'] }), say = s => p.stdin.write(s + '\n');
   say(`Add-Type -Namespace U -Name M -MemberDefinition '[DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y); [DllImport("user32.dll")] public static extern void mouse_event(uint f, uint x, uint y, uint d, System.UIntPtr e);'`);
   return { move: (a, b) => { const q = screen.dipToScreenPoint({ x: a, y: b }); say(`[void][U.M]::SetCursorPos(${q.x},${q.y})`); }, down: () => say('[U.M]::mouse_event(2,0,0,0,[UIntPtr]::Zero)'), up: () => say('[U.M]::mouse_event(4,0,0,0,[UIntPtr]::Zero)'), end: () => p.stdin.end() };

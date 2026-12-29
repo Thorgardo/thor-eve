@@ -8,6 +8,15 @@ Only versions with a package that was handed out are listed.
 - Fixed: an "Object has been destroyed" error when closing THOR.
 - The Chain map no longer opens on top of the Scout card.
 
+SHA-256:
+
+```
+e1c81f0ababccf0b56cc3a83078308310dd8d916397878b85f7c720b60bdabd3  THOR-1.18.1-windows.zip
+cd1b2001a91037b1243585031d2c75aa6cf853c2e124bf13e4b88f1537ca0018  THOR-1.18.1-linux-x64.tar.gz
+25e099e6f7dc411b4017287b056cdf8c263603f995f0c7d56649a0442dab4730  THOR-1.18.1-mac-arm64.zip
+b06568f2cd2d1091c387eb68ac50ca09749711b6520496e9dd72d769e8f85d54  THOR-1.18.1-mac-x64.zip
+```
+
 ## 1.18.0
 
 The release that sums up 1.17.0 to 1.17.2, for Windows, Linux and Mac.
