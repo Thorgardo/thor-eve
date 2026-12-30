@@ -45,7 +45,7 @@ function flat(ways, max = 12) {
   if (!ways.length) return { trips: [] }; const list = ways.filter((w, _i, l) => w.w === undefined || w.w >= .01 || l.length < 2).map(w => ({ st: w.st, ...(w.best.trip ? (n => ({ ...n, trips: [row(w.best.trip, w.best.after), ...n.trips] }))(max > 0 ? flat(w.best.after.ways, max - 1) : { trips: [] }) : w.best.done ? { trips: [], done: true } : { trips: [], stuck: true }) }));
   const bare = ({ st, ...x }) => x; if (list.every(x => same(bare(x), bare(list[0])))) return bare(list[0]); return { trips: [], check: list };
 }
-// Schemat kml: „Rolling Battleship Wormhole Roll/Control Quick Reference Chart” (Algar Thiesant, 2016), dla ciężkiej ok. 200 zimna i 300 gorąca i dziury bez masy.
+// Schemat: „Rolling Battleship Wormhole Roll/Control Quick Reference Chart” (Algar Thiesant, 2016), dla ciężkiej ok. 200 zimna i 300 gorąca i dziury bez masy.
 // c = zimno, h = gorąco, kolejne litery to kolejne skoki (tam, z powrotem, tam…). Liczby skoków są z tabeli; przy mieszanych zimno idzie na wyjście, a gorąco na powrót, i kursy z zimnym wyjściem na koniec, bo tak ryzyko jest najmniejsze.
 // [skoki do sprawdzenia, { roll: [ponad 50%, poniżej 50%], crit: [ponad 50%, poniżej 50%] }]. Przy 3000 statek sprawdza dziurę z drugiej strony, dlatego dalej zaczyna się od powrotu
 const CHART = { 1000: ['ch', { roll: ['hh', 'hh'], crit: ['ch', 'cc'] }], 2000: ['chch', { roll: ['hhhh', 'chch'], crit: ['chch', 'cccc'] }], 3000: ['hhhhh', { roll: ['hchchch', 'hhhhh'], crit: ['hhhhh', 'cchch'] }], 3300: ['chhhhh', { roll: ['hhhhhh', 'hhchch'], crit: ['hhhhch', 'hhhh'] }] };
