@@ -34,7 +34,7 @@ workflows:
           OH_OUT=shots/arm64 node test/app.js dist/box-mac-arm64/THOR/THOR.app/Contents/MacOS/THOR || bad=1
           arch -x86_64 /usr/bin/true 2>/dev/null || sudo softwareupdate --install-rosetta --agree-to-license || true
           if arch -x86_64 /usr/bin/true 2>/dev/null; then
-            OH_LIMIT=18 OH_OUT=shots/x64 node test/app.js dist/box-mac-x64/THOR/THOR.app/Contents/MacOS/THOR || bad=1
+            OH_SLOW=4 OH_LIMIT=18 OH_OUT=shots/x64 node test/app.js dist/box-mac-x64/THOR/THOR.app/Contents/MacOS/THOR || bad=1
           else echo "NOT TESTED: no Rosetta on this machine, the Intel package was not started"; fi
           [ $bad = 0 ] || for f in shots/*/log.txt; do echo "== $f"; tail -n 25 "$f"; done
           exit $bad

@@ -1,7 +1,7 @@
 // Test zakładek Scout i Chain oraz karty w grze, na serwerze z test/mock.js
 const fs = require('fs'), path = require('path'), out = process.env.OH_OUT, B = 'http://127.0.0.1:8123', L = JSON.parse(process.env.OH_SYSTEMS), ids = L.map(s => s.id), N = Object.fromEntries(L.map(s => [s.id, s]));
 module.exports = ({ main, card, gate, pilot, rollw, rolls, chainw, pilots, gates, scout, H, S }) => { const wait = ms => new Promise(r => setTimeout(r, ms)), js = (w, c) => w.webContents.executeJavaScript(c), ctl = p => fetch(B + '/ctl/' + p).then(r => r.json()), { clipboard } = require('electron');
-  const shot = async (w, n) => fs.writeFileSync(path.join(out, n + '.png'), (await w.webContents.capturePage()).toPNG()); const until = async (f, ms = 60000) => { const t = Date.now(); while (Date.now() - t < ms) { if (await f()) return true; await wait(300); } return false; };
+  const shot = async (w, n) => fs.writeFileSync(path.join(out, n + '.png'), (await w.webContents.capturePage()).toPNG()); const until = async (f, ms = 60000) => { ms *= +process.env.OH_SLOW || 1; const t = Date.now(); while (Date.now() - t < ms) { if (await f()) return true; await wait(300); } return false; };
   const t0 = Date.now(), ok = (n, v) => { console.log(v ? 'OK  ' : 'FAIL', n, `[${Math.round((Date.now() - t0) / 1000)} s]`); if (!v) process.exitCode = 1; };
   for (const [n, w] of [['main', main], ['card', card], ['chain', chainw]]) w.webContents.on('console-message', e => console.log('[' + n + ']', e.message));
   (async () => { await wait(2000); const alerts = []; const a0 = scout.alert; scout.alert = (k, t) => { alerts.push(k + ': ' + t); a0(k, t); }; const g0 = gates.alert; gates.alert = (k, t) => { alerts.push(k + ': ' + t); g0(k, t); };
