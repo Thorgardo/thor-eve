@@ -46,6 +46,8 @@ workflows:
       - shots/**/set-top.png
       - shots/**/card.png
       - shots/**/roll-2.png
+      - shots/**/roll-two.png
+      - shots/**/roll-big.png
       - shots/**/pve-scout.png
       - shots/**/gate-safe.png
       - shots/**/chain-over-2.png
