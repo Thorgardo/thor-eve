@@ -2,6 +2,14 @@
 
 Only versions with a package that was handed out are listed.
 
+## 1.19.0
+
+- Rolling shows the whole order of jumps, with the current one marked. It follows the Rolling Battleship quick reference chart by Algar Thiesant for unused holes of 1000, 2000, 3000 and 3300k t, tells you when to check the hole and what to do for each answer.
+- Rolling has two goals: roll closes the hole, crit leaves it critical with everyone home.
+- On holes, ships and orders the chart does not cover, the order is worked out from the mass range. If a jump from the chart may close the hole behind the ship, THOR says so.
+- Drag any edge or corner of the Rolling window: text and buttons grow with it.
+- Up to six Rolling windows at once (the + button), each with its own hole and jumps.
+
 ## 1.18.1
 
 Published in the v1.18.0 release: its files were replaced and keep their 1.18.0 names. THOR itself shows 1.18.1.

@@ -17,6 +17,8 @@ jobs:
         include:
           - { os: windows-latest, pack: win, app: dist/box-win/THOR/THOR.exe }
           - { os: ubuntu-latest, pack: linux, app: dist/box-linux/THOR/thor-bin }
+          - { os: macos-latest, pack: mac-arm64, app: dist/box-mac-arm64/THOR/THOR.app/Contents/MacOS/THOR }
+          - { os: macos-15-intel, pack: mac-x64, app: dist/box-mac-x64/THOR/THOR.app/Contents/MacOS/THOR }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     steps:
@@ -27,7 +29,7 @@ jobs:
       - run: npm test
       - run: npm run pack -- ${{ matrix.pack }}
       - run: node test/app.js ${{ matrix.app }}
-        env: { OH_OUT: shots }
+        env: { OH_OUT: shots, OH_LIMIT: 18 }
       - if: runner.os == 'Windows'
         run: node test/app.js ${{ matrix.app }} mouse.js
         env: { OH_OUT: shots-mouse }

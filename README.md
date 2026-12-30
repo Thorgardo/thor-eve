@@ -16,7 +16,7 @@ A wormhole scouting overlay for EVE Online. THOR reads your [Wanderer](https://d
 | **Hunt** (trial) | Ranks the chain by how good each hole looks for a fight |
 | **Gate check** | Route from the k-space exit to your destination, shortest or safest, with gate camps |
 | **Chain map** | A small map of the chain over the game: mass, end of life and size of every connection, pilots and fights |
-| **Rolling** (trial) | Counts mass while you roll a hole with heavy and light rollers, and warns before anybody gets stranded |
+| **Rolling** (trial) | Shows the order of jumps to roll a hole or leave it critical, counts mass and warns before anybody gets stranded. One window for each hole |
 | **Pilot check** | Paste a name copied in game for a short threat summary |
 | **d-scan and sigs** | One click turns a copied d-scan into a dscan.info link; copied signatures are compared with the last list and the map |
 

@@ -6,7 +6,7 @@ function cursor() {
   say(`Add-Type -Namespace U -Name M -MemberDefinition '[DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y); [DllImport("user32.dll")] public static extern void mouse_event(uint f, uint x, uint y, uint d, System.UIntPtr e);'`);
   return { move: (a, b) => { const q = screen.dipToScreenPoint({ x: a, y: b }); say(`[void][U.M]::SetCursorPos(${q.x},${q.y})`); }, down: () => say('[U.M]::mouse_event(2,0,0,0,[UIntPtr]::Zero)'), up: () => say('[U.M]::mouse_event(4,0,0,0,[UIntPtr]::Zero)'), end: () => p.stdin.end() };
 }
-module.exports = ({ main, card, chainw, scout, H, S }) => {
+module.exports = ({ main, card, chainw, rolls, scout, H, S }) => {
   const ok = (n, v) => console.log(v ? 'OK  ' : 'FAIL', n), C = c => chainw.webContents.executeJavaScript(c), M = c => main.webContents.executeJavaScript(c), m = cursor();
   for (const [n, w] of [['main', main], ['chain', chainw]]) w.webContents.on('console-message', e => console.log('[' + n + ']', e.message));
   const shot = async n => fs.writeFileSync(path.join(process.env.OH_OUT, n + '.png'), (await chainw.webContents.capturePage()).toPNG());
@@ -23,6 +23,12 @@ module.exports = ({ main, card, chainw, scout, H, S }) => {
     const b0 = chainw.getBounds(); await drag('#nm', -80, 40); const b1 = chainw.getBounds(); ok(`przesuwanie ${b1.x - b0.x},${b1.y - b0.y}`, Math.abs(b1.x - b0.x + 80) < 5 && Math.abs(b1.y - b0.y - 40) < 5); await drag('#grip', 60, 0); const b2 = chainw.getBounds(); ok(`powiększanie ${b2.width - b1.width}`, Math.abs(b2.width - b1.width - 60) < 5); await click('#lock'); ok('zablokowane', !(await C("document.body.classList.contains('open')"))); await round('po przesunięciu i zablokowaniu'); await shot('mouse-chain');
     // Puste miejsce nakładki przepuszcza klik do okna pod spodem
     await M("window.under = 0; addEventListener('mousedown', () => { window.under++; }); 0"); const b = chainw.getBounds(); main.setPosition(b.x - 60, Math.max(0, b.y - 100)); main.focus(); await wait(500); m.move(b.x + 150, b.y + 13); await wait(250); m.down(); await wait(80); m.up(); await wait(300); ok('puste miejsce przepuszcza klik', await M('window.under') === 1);
+    // Rolling: powiększanie lewym górnym rogiem i klikanie w dwóch oknach naraz, każde w innej skali
+    await H.chainMap({ open: false }); card.hide(); await H.roll({ open: true }); await H.roll({ k: 'roll', code: 'O477' }); await wait(500); await H.roll({ k: 'roll', more: true }); await wait(1500); await H.roll({ k: 'roll:2', code: 'M555' }); await wait(500);
+    const hit = async (k, q) => { const w = rolls.get(k), r = await w.webContents.executeJavaScript(`(r => [r.x + r.width / 2, r.y + r.height / 2])(document.querySelector('${q}').getBoundingClientRect())`), g = w.getBounds(); return [Math.round(g.x + r[0]), Math.round(g.y + r[1])]; }, tap = async (k, q) => { const [a, c] = await hit(k, q); m.move(a, c); await wait(250); m.down(); await wait(90); m.up(); await wait(350); }, count = r => r.log.filter(e => e.k === 'jump').length;
+    const w1 = rolls.get('roll');
+    for (const q of [1, 4]) await tap('roll', `.sh:not(.cp) .pr:nth-child(${q === 1 ? 2 : 3}) .jb:nth-child(${q === 1 ? 1 : 2})`); await tap('roll:2', '.sh:not(.cp) .pr:nth-child(2) .jb:nth-child(2)'); ok(`Rolling: skoki w dwóch oknach ${count(S.roll)} i ${count(S.rollMore[0])}`, count(S.roll) === 2 && count(S.rollMore[0]) === 1); await tap('roll:2', '#x'); ok('Rolling: krzyżyk zamyka jedno okno', rolls.size === 1 && w1.isVisible());
+    await tap('roll', '#lock'); const r0 = w1.getBounds(); await drag([r0.x + 3, r0.y + 3], -90, -80); const r1 = w1.getBounds(); ok(`Rolling: róg powiększa ${r1.width - r0.width}`, r1.width - r0.width > 70 && Math.abs(r1.x + r1.width - r0.x - r0.width) < 5 && Math.abs(r1.y + r1.height - r0.y - r0.height) < 6); const mid = await hit('roll', '#ti'); await drag(mid, -40, 20); const r2 = w1.getBounds(); ok(`Rolling: przesuwanie ${r2.x - r1.x},${r2.y - r1.y}`, Math.abs(r2.x - r1.x + 40) < 5 && Math.abs(r2.y - r1.y - 20) < 5); await tap('roll', '#lock'); await tap('roll', '.sh:not(.cp) .pr:nth-child(2) .jb:nth-child(1)'); ok('Rolling: klik w powiększonym oknie', count(S.roll) === 3);
     m.end(); require('electron').app.quit();
   })().catch(e => { console.log('FAIL', e.stack); process.exit(1); });
 };

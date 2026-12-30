@@ -7,7 +7,7 @@ workflows:
     environment:
       node: 22
       vars:
-        RELEASE: 1.18.0 # wydanie i nazwy plików; w środku może być nowsza wersja (tu 1.18.1)
+        RELEASE: 1.19.0 # jeszcze niewydana, więc test buduje paczki ze źródeł
     scripts:
       - name: Install dependencies
         script: npm ci
