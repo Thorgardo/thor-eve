@@ -6,6 +6,8 @@ workflows:
     max_build_duration: 40
     environment:
       node: 22
+      vars:
+        RELEASE: 1.18.0 # wydanie i nazwy plików; w środku może być nowsza wersja (tu 1.18.1)
     scripts:
       - name: Install dependencies
         script: npm ci
@@ -14,12 +16,12 @@ workflows:
       - name: Get the published packages of this version, or build them
         script: |
           set -e
-          v=$(node -p "require('./package.json').version"); mkdir -p dist; ok=1
+          v=$RELEASE; mkdir -p dist; ok=1
           for k in arm64 x64; do curl -fsSL --retry 3 -o dist/THOR-$v-mac-$k.zip https://github.com/Thorgardo/thor-eve/releases/download/v$v/THOR-$v-mac-$k.zip || ok=0; done
           if [ $ok = 1 ]; then
             echo "TESTING THE PUBLISHED PACKAGES $v"
-            for k in arm64 x64; do z=THOR-$v-mac-$k.zip; grep -qF "$(shasum -a 256 dist/$z | cut -d' ' -f1)  $z" CHANGELOG.md || { echo "SUM MISMATCH $z"; exit 1; }; echo "sum OK $z"; mkdir -p dist/box-mac-$k; ditto -x -k dist/$z dist/box-mac-$k; done
-          else echo "NOT PUBLISHED YET, building $v"; rm -f dist/*.zip; npm run pack -- mac-arm64 mac-x64; fi
+            for k in arm64 x64; do z=THOR-$v-mac-$k.zip; grep -qF "$(shasum -a 256 dist/$z | cut -d' ' -f1)  $z" CHANGELOG.md || { echo "SUM MISMATCH $z: the release does not hold the files listed in CHANGELOG.md"; exit 1; }; echo "sum OK $z"; mkdir -p dist/box-mac-$k; ditto -x -k dist/$z dist/box-mac-$k; done; plutil -extract CFBundleShortVersionString raw dist/box-mac-arm64/THOR/THOR.app/Contents/Info.plist
+          else echo "NOT PUBLISHED YET, building from the source"; rm -f dist/*.zip; npm run pack -- mac-arm64 mac-x64; fi
       - name: Check signatures
         script: |
           set -e

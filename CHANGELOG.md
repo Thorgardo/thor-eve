@@ -4,6 +4,8 @@ Only versions with a package that was handed out are listed.
 
 ## 1.18.1
 
+Published in the v1.18.0 release: its files were replaced and keep their 1.18.0 names. THOR itself shows 1.18.1.
+
 - Fixed: clicks on the Chain map overlay were often lost while kills or the map were refreshing. The same fix covers the other overlays and the Chain and Scout tabs.
 - Fixed: an "Object has been destroyed" error when closing THOR.
 - The Chain map no longer opens on top of the Scout card.
@@ -11,10 +13,10 @@ Only versions with a package that was handed out are listed.
 SHA-256:
 
 ```
-e1c81f0ababccf0b56cc3a83078308310dd8d916397878b85f7c720b60bdabd3  THOR-1.18.1-windows.zip
-cd1b2001a91037b1243585031d2c75aa6cf853c2e124bf13e4b88f1537ca0018  THOR-1.18.1-linux-x64.tar.gz
-25e099e6f7dc411b4017287b056cdf8c263603f995f0c7d56649a0442dab4730  THOR-1.18.1-mac-arm64.zip
-b06568f2cd2d1091c387eb68ac50ca09749711b6520496e9dd72d769e8f85d54  THOR-1.18.1-mac-x64.zip
+e1c81f0ababccf0b56cc3a83078308310dd8d916397878b85f7c720b60bdabd3  THOR-1.18.0-windows.zip
+cd1b2001a91037b1243585031d2c75aa6cf853c2e124bf13e4b88f1537ca0018  THOR-1.18.0-linux-x64.tar.gz
+25e099e6f7dc411b4017287b056cdf8c263603f995f0c7d56649a0442dab4730  THOR-1.18.0-mac-arm64.zip
+b06568f2cd2d1091c387eb68ac50ca09749711b6520496e9dd72d769e8f85d54  THOR-1.18.0-mac-x64.zip
 ```
 
 ## 1.18.0
@@ -27,14 +29,7 @@ The release that sums up 1.17.0 to 1.17.2, for Windows, Linux and Mac.
 - Very large chains stay readable: the overlay shows the part around you and folds the rest into +N.
 - The Mac packages of this version were checked but not started on a Mac. Version 1.16.0 passed the full test on macOS (Intel through Rosetta). If something does not work, please open an issue.
 
-SHA-256:
-
-```
-e8fc2a89158d85da3fe17292a756cd12c22922a04ce6122ea5e9ef08e02b7520  THOR-1.18.0-windows.zip
-446ee627c4ae9c2987d360f7430469a3df9451c7a439e350b0a6c903bd8231b7  THOR-1.18.0-linux-x64.tar.gz
-d698cc94840934669fa3841eb10aad824d55e8291f442fb1224d5163c181a164  THOR-1.18.0-mac-arm64.zip
-d533e3ee1586d0c44b51fe1aeaaf5cdc6386cea2588ca9ac5cfe75e001e5e6fb  THOR-1.18.0-mac-x64.zip
-```
+The first files of this release were replaced by build 1.18.1, see above.
 
 ## 1.17.2
 
